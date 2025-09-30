@@ -10,6 +10,7 @@ import { Textarea } from '../../ui/textarea';
 import { CalendarIcon, Info } from 'lucide-react';
 import { mockUsers, formatIndian, generateLogId } from '../../../mockData';
 import { format } from 'date-fns';
+import EditUserModal from '../modals/EditUserModal';
 
 // Indian states and districts data
 const indianStates = {
