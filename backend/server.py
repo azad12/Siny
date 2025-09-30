@@ -11,7 +11,7 @@ import uuid
 from datetime import datetime
 
 # Import route modules
-from routes import auth, users, sellers, buyers, expenses, analytics
+from routes import auth, users, sellers, buyers, lenders, borrowers, tanners, expenses, analytics
 from database import close_db_connection
 
 ROOT_DIR = Path(__file__).parent
