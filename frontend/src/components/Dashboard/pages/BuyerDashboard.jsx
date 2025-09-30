@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ShoppingCart, CreditCard, AlertCircle, Info } from 'lucide-react';
 import ValueBox from '../ValueBox';
 import { calculateBuyerSummary, mockBuyerTransactions, mockBuyerPayments, formatIndian } from '../../../mockData';
+import BuyerDetailedStatement from '../modals/BuyerDetailedStatement';
 
 const BuyerDashboard = () => {
   const summary = calculateBuyerSummary();
