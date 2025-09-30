@@ -422,7 +422,7 @@ const RegisterUsers = () => {
                   <tr
                     key={user.id}
                     className="hover:bg-slate-50 cursor-pointer"
-                    onDoubleClick={() => alert(`Edit user ${user.id}`)}
+                    onDoubleClick={() => handleEditUser(user)}
                   >
                     <td className="px-4 py-4 text-sm text-slate-900">{user.id}</td>
                     <td className="px-4 py-4 text-sm text-slate-900">{user.userId}</td>
