@@ -339,7 +339,8 @@ const SellerTransactions = () => {
         </CardContent>
       </Card>
 
-      {/* Edit Modal */}
+      {/* Edit Modal - Temporarily Disabled */}
+      {/*
       <EditSellerTransactionModal
         transaction={editingTransaction}
         isOpen={isEditModalOpen}
@@ -349,6 +350,7 @@ const SellerTransactions = () => {
         }}
         onSave={handleSaveEdit}
       />
+      */}
     </div>
   );
 };
