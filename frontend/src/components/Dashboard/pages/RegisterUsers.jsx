@@ -452,6 +452,17 @@ const RegisterUsers = () => {
           </div>
         </CardContent>
       </Card>
+
+      {/* Edit Modal */}
+      <EditUserModal
+        user={editingUser}
+        isOpen={isEditModalOpen}
+        onClose={() => {
+          setIsEditModalOpen(false);
+          setEditingUser(null);
+        }}
+        onSave={handleSaveEdit}
+      />
     </div>
   );
 };
