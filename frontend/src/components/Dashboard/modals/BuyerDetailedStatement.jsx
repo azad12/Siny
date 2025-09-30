@@ -4,7 +4,7 @@ import { Badge } from '../../ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '../../ui/card';
 import { ShoppingCart, CreditCard, FileText, Calendar, AlertTriangle } from 'lucide-react';
 import { mockBuyerTransactions, mockBuyerPayments, formatIndian } from '../../../mockData';
-import { format, differenceInDays } from 'date-fns';
+import { format, differenceInDays, parseISO } from 'date-fns';
 
 const BuyerDetailedStatement = ({ buyer, isOpen, onClose }) => {
   if (!buyer) return null;
@@ -19,243 +19,246 @@ const BuyerDetailedStatement = ({ buyer, isOpen, onClose }) => {
     `${p.firstName} ${p.lastName}` === buyer.name
   );
 
-  // Calculate totals
-  const totalTransactions = buyerTransactions.reduce((sum, t) => sum + t.price, 0);
-  const totalPayments = buyerPayments.reduce((sum, p) => sum + p.paymentMade, 0);
-  const remainingBalance = totalTransactions - totalPayments;
+  // Create chronological statement entries
+  const statementEntries = [];
 
+  // Add transactions as debits (they owe us money)
+  buyerTransactions.forEach(transaction => {
+    const dueDate = transaction.paymentDueDate ? new Date(transaction.paymentDueDate) : null;
+    const isOverdue = dueDate && differenceInDays(new Date(), dueDate) > 0;
+    
+    statementEntries.push({
+      date: new Date(transaction.saleDate),
+      dateStr: transaction.saleDate,
+      type: 'Sale',
+      description: `Sale - ${transaction.type} Leather (Qty: ${transaction.quantity}) - ${transaction.description}`,
+      reference: transaction.logId,
+      debit: transaction.price,
+      credit: 0,
+      dueDate: transaction.paymentDueDate,
+      leatherType: transaction.type,
+      isOverdue
+    });
+  });
+
+  // Add payments as credits (reduces what they owe)
+  buyerPayments.forEach(payment => {
+    statementEntries.push({
+      date: new Date(payment.date),
+      dateStr: payment.date,
+      type: 'Payment',
+      description: `Payment Received`,
+      reference: payment.logId,
+      debit: 0,
+      credit: payment.paymentMade,
+      leatherType: 'Payment'
+    });
+  });
+
+  // Sort entries by date (oldest first)
+  statementEntries.sort((a, b) => a.date - b.date);
+
+  // Calculate running balance
+  let runningBalance = 0;
+  statementEntries.forEach(entry => {
+    runningBalance += entry.debit - entry.credit;
+    entry.balance = runningBalance;
+  });
+
+  const totalDebits = statementEntries.reduce((sum, entry) => sum + entry.debit, 0);
+  const totalCredits = statementEntries.reduce((sum, entry) => sum + entry.credit, 0);
+  const finalBalance = totalDebits - totalCredits;
+  
   // Calculate overdue information
   const today = new Date();
-  const overdueTransactions = buyerTransactions.filter(t => 
-    t.paymentDueDate && differenceInDays(today, new Date(t.paymentDueDate)) > 0
-  );
+  const overdueEntries = statementEntries.filter(entry => entry.isOverdue);
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-7xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <ShoppingCart className="w-6 h-6 text-green-500" />
-            Detailed Statement - {buyer.name}
+            Account Statement - {buyer.name}
           </DialogTitle>
         </DialogHeader>
         
         <div className="space-y-6">
-          {/* Summary Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-lg flex items-center gap-2">
-                  <FileText className="w-5 h-5 text-green-500" />
-                  Total Sales
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold text-green-600">
-                  {formatIndian(totalTransactions)}
-                </div>
-                <p className="text-sm text-slate-500">{buyerTransactions.length} transactions</p>
-              </CardContent>
-            </Card>
-            
-            <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-lg flex items-center gap-2">
-                  <CreditCard className="w-5 h-5 text-blue-500" />
-                  Payments Received
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold text-blue-600">
-                  {formatIndian(totalPayments)}
-                </div>
-                <p className="text-sm text-slate-500">{buyerPayments.length} payments</p>
-              </CardContent>
-            </Card>
-            
-            <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-lg">Outstanding</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className={`text-2xl font-bold ${remainingBalance > 0 ? 'text-red-600' : 'text-green-600'}`}>
-                  {formatIndian(remainingBalance)}
-                </div>
-                <p className="text-sm text-slate-500">
-                  {remainingBalance > 0 ? 'Amount Due' : 'Fully Paid'}
-                </p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-lg flex items-center gap-2">
-                  <AlertTriangle className="w-5 h-5 text-orange-500" />
-                  Overdue
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold text-orange-600">
-                  {overdueTransactions.length}
-                </div>
-                <p className="text-sm text-slate-500">overdue transactions</p>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Transactions Section */}
+          {/* Account Summary Header */}
           <Card>
             <CardHeader>
-              <CardTitle>Sale Transactions</CardTitle>
+              <CardTitle className="flex items-center gap-2">
+                <FileText className="w-5 h-5 text-green-500" />
+                Account Summary
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              {buyerTransactions.length > 0 ? (
-                <div className="overflow-x-auto">
-                  <table className="min-w-full divide-y divide-slate-200">
-                    <thead className="bg-slate-50">
-                      <tr>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Sale Date</th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Log ID</th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Leather Type</th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Quantity</th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Description</th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Amount</th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Due Date</th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Status</th>
-                      </tr>
-                    </thead>
-                    <tbody className="bg-white divide-y divide-slate-200">
-                      {buyerTransactions.map((transaction) => {
-                        const isOverdue = transaction.paymentDueDate && 
-                          differenceInDays(today, new Date(transaction.paymentDueDate)) > 0;
-                        
-                        return (
-                          <tr key={transaction.logId} className="hover:bg-slate-50">
-                            <td className="px-4 py-4 text-sm text-slate-600">
-                              {format(new Date(transaction.saleDate), 'dd/MM/yyyy')}
-                            </td>
-                            <td className="px-4 py-4 text-sm text-slate-900">{transaction.logId}</td>
-                            <td className="px-4 py-4 text-sm">
-                              <Badge variant="outline">{transaction.type}</Badge>
-                            </td>
-                            <td className="px-4 py-4 text-sm text-slate-600">{transaction.quantity}</td>
-                            <td className="px-4 py-4 text-sm text-slate-600">{transaction.description}</td>
-                            <td className="px-4 py-4 text-sm font-semibold text-green-600">
-                              {formatIndian(transaction.price)}
-                            </td>
-                            <td className="px-4 py-4 text-sm text-slate-600">
-                              {transaction.paymentDueDate 
-                                ? format(new Date(transaction.paymentDueDate), 'dd/MM/yyyy')
-                                : 'N/A'}
-                            </td>
-                            <td className="px-4 py-4 text-sm">
-                              {isOverdue ? (
-                                <Badge className="bg-red-100 text-red-800">Overdue</Badge>
-                              ) : remainingBalance <= 0 ? (
-                                <Badge className="bg-green-100 text-green-800">Paid</Badge>
-                              ) : (
-                                <Badge className="bg-yellow-100 text-yellow-800">Pending</Badge>
-                              )}
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div className="text-center p-3 bg-green-50 rounded-lg">
+                  <div className="text-sm text-green-600 font-medium">Total Sales</div>
+                  <div className="text-xl font-bold text-green-700">{formatIndian(totalDebits)}</div>
+                  <div className="text-xs text-green-500">{buyerTransactions.length} transactions</div>
                 </div>
-              ) : (
-                <p className="text-center text-slate-500 py-4">No transactions found</p>
+                <div className="text-center p-3 bg-blue-50 rounded-lg">
+                  <div className="text-sm text-blue-600 font-medium">Payments Received</div>
+                  <div className="text-xl font-bold text-blue-700">{formatIndian(totalCredits)}</div>
+                  <div className="text-xs text-blue-500">{buyerPayments.length} payments</div>
+                </div>
+                <div className={`text-center p-3 rounded-lg ${finalBalance > 0 ? 'bg-red-50' : 'bg-green-50'}`}>
+                  <div className={`text-sm font-medium ${finalBalance > 0 ? 'text-red-600' : 'text-green-600'}`}>
+                    Outstanding Balance
+                  </div>
+                  <div className={`text-xl font-bold ${finalBalance > 0 ? 'text-red-700' : 'text-green-700'}`}>
+                    {formatIndian(Math.abs(finalBalance))}
+                  </div>
+                  <div className={`text-xs ${finalBalance > 0 ? 'text-red-500' : 'text-green-500'}`}>
+                    {finalBalance > 0 ? 'Amount Receivable' : 'Overpaid'}
+                  </div>
+                </div>
+                <div className="text-center p-3 bg-orange-50 rounded-lg">
+                  <div className="text-sm text-orange-600 font-medium">Overdue Items</div>
+                  <div className="text-xl font-bold text-orange-700">{overdueEntries.length}</div>
+                  <div className="text-xs text-orange-500">items past due</div>
+                </div>
+              </div>
+              
+              {overdueEntries.length > 0 && (
+                <div className="mt-4 p-3 bg-red-50 border border-red-200 rounded-lg">
+                  <div className="flex items-center gap-2">
+                    <AlertTriangle className="w-5 h-5 text-red-500" />
+                    <span className="font-semibold text-red-800">
+                      {overdueEntries.length} overdue transaction(s) requiring immediate attention
+                    </span>
+                  </div>
+                </div>
               )}
             </CardContent>
           </Card>
 
-          {/* Payments Section */}
+          {/* Chronological Statement */}
           <Card>
             <CardHeader>
-              <CardTitle>Payment History</CardTitle>
+              <CardTitle className="flex items-center gap-2">
+                <Calendar className="w-5 h-5 text-purple-500" />
+                Chronological Account Statement
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              {buyerPayments.length > 0 ? (
+              {statementEntries.length > 0 ? (
                 <div className="overflow-x-auto">
                   <table className="min-w-full divide-y divide-slate-200">
                     <thead className="bg-slate-50">
                       <tr>
                         <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Date</th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Log ID</th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Amount</th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Logged By</th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Reference</th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Description</th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Type</th>
+                        <th className="px-4 py-3 text-right text-xs font-medium text-slate-500 uppercase">Debit (Dr.)</th>
+                        <th className="px-4 py-3 text-right text-xs font-medium text-slate-500 uppercase">Credit (Cr.)</th>
+                        <th className="px-4 py-3 text-right text-xs font-medium text-slate-500 uppercase">Balance</th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Due Date</th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Status</th>
                       </tr>
                     </thead>
                     <tbody className="bg-white divide-y divide-slate-200">
-                      {buyerPayments.map((payment) => (
-                        <tr key={payment.logId} className="hover:bg-slate-50">
+                      {statementEntries.map((entry, index) => (
+                        <tr key={`${entry.reference}-${index}`} className={`hover:bg-slate-50 ${entry.isOverdue ? 'bg-red-50' : ''}`}>
+                          <td className="px-4 py-4 text-sm text-slate-700 font-medium">
+                            {format(entry.date, 'dd/MM/yyyy')}
+                          </td>
                           <td className="px-4 py-4 text-sm text-slate-600">
-                            {format(new Date(payment.date), 'dd/MM/yyyy')}
+                            {entry.reference}
                           </td>
-                          <td className="px-4 py-4 text-sm text-slate-900">{payment.logId}</td>
-                          <td className="px-4 py-4 text-sm font-semibold text-blue-600">
-                            {formatIndian(payment.paymentMade)}
+                          <td className="px-4 py-4 text-sm text-slate-700 max-w-xs">
+                            {entry.description}
                           </td>
-                          <td className="px-4 py-4 text-sm text-slate-600">{payment.loggedBy}</td>
+                          <td className="px-4 py-4 text-sm">
+                            <Badge 
+                              className={`${
+                                entry.type === 'Sale' 
+                                  ? 'bg-green-100 text-green-800' 
+                                  : 'bg-blue-100 text-blue-800'
+                              }`}
+                            >
+                              {entry.leatherType} - {entry.type}
+                            </Badge>
+                          </td>
+                          <td className="px-4 py-4 text-sm text-right font-semibold">
+                            {entry.debit > 0 ? (
+                              <span className="text-green-600">{formatIndian(entry.debit)}</span>
+                            ) : (
+                              <span className="text-slate-300">-</span>
+                            )}
+                          </td>
+                          <td className="px-4 py-4 text-sm text-right font-semibold">
+                            {entry.credit > 0 ? (
+                              <span className="text-blue-600">{formatIndian(entry.credit)}</span>
+                            ) : (
+                              <span className="text-slate-300">-</span>
+                            )}
+                          </td>
+                          <td className="px-4 py-4 text-sm text-right font-bold">
+                            <span className={entry.balance > 0 ? 'text-green-600' : entry.balance < 0 ? 'text-red-600' : 'text-slate-600'}>
+                              {formatIndian(Math.abs(entry.balance))}
+                              {entry.balance > 0 && <span className="text-xs ml-1">Dr</span>}
+                              {entry.balance < 0 && <span className="text-xs ml-1">Cr</span>}
+                            </span>
+                          </td>
+                          <td className="px-4 py-4 text-sm text-slate-600">
+                            {entry.dueDate ? format(new Date(entry.dueDate), 'dd/MM/yyyy') : 'N/A'}
+                          </td>
+                          <td className="px-4 py-4 text-sm">
+                            {entry.isOverdue ? (
+                              <Badge className="bg-red-100 text-red-800">Overdue</Badge>
+                            ) : entry.type === 'Payment' ? (
+                              <Badge className="bg-blue-100 text-blue-800">Payment</Badge>
+                            ) : finalBalance <= 0 ? (
+                              <Badge className="bg-green-100 text-green-800">Paid</Badge>
+                            ) : (
+                              <Badge className="bg-yellow-100 text-yellow-800">Pending</Badge>
+                            )}
+                          </td>
                         </tr>
                       ))}
                     </tbody>
+                    <tfoot className="bg-slate-100">
+                      <tr className="font-bold">
+                        <td colSpan="4" className="px-4 py-3 text-right text-slate-700">
+                          <strong>TOTALS:</strong>
+                        </td>
+                        <td className="px-4 py-3 text-right text-green-600 font-bold">
+                          {formatIndian(totalDebits)}
+                        </td>
+                        <td className="px-4 py-3 text-right text-blue-600 font-bold">
+                          {formatIndian(totalCredits)}
+                        </td>
+                        <td className={`px-4 py-3 text-right font-bold ${finalBalance > 0 ? 'text-green-600' : finalBalance < 0 ? 'text-red-600' : 'text-slate-600'}`}>
+                          {formatIndian(Math.abs(finalBalance))}
+                          {finalBalance > 0 && <span className="text-xs ml-1">Dr</span>}
+                          {finalBalance < 0 && <span className="text-xs ml-1">Cr</span>}
+                        </td>
+                        <td colSpan="2" className="px-4 py-3"></td>
+                      </tr>
+                    </tfoot>
                   </table>
                 </div>
               ) : (
-                <p className="text-center text-slate-500 py-4">No payments found</p>
+                <div className="text-center py-8">
+                  <FileText className="w-12 h-12 mx-auto text-slate-400 mb-4" />
+                  <p className="text-slate-500">No transactions found for this buyer</p>
+                </div>
               )}
             </CardContent>
           </Card>
 
-          {/* Summary Statement */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Calendar className="w-5 h-5 text-purple-500" />
-                Account Summary
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-3">
-                <div className="flex justify-between items-center py-2 border-b">
-                  <span className="text-slate-600">Total Sale Value:</span>
-                  <span className="font-semibold text-green-600">{formatIndian(totalTransactions)}</span>
-                </div>
-                <div className="flex justify-between items-center py-2 border-b">
-                  <span className="text-slate-600">Total Payments Made:</span>
-                  <span className="font-semibold text-blue-600">{formatIndian(totalPayments)}</span>
-                </div>
-                <div className="flex justify-between items-center py-2 border-b border-slate-300">
-                  <span className="font-semibold text-slate-800">Outstanding Balance:</span>
-                  <span className={`font-bold text-lg ${remainingBalance > 0 ? 'text-red-600' : 'text-green-600'}`}>
-                    {formatIndian(remainingBalance)}
-                  </span>
-                </div>
-                {overdueTransactions.length > 0 && (
-                  <div className="mt-4 p-3 bg-red-50 border border-red-200 rounded-lg">
-                    <div className="flex items-center gap-2">
-                      <AlertTriangle className="w-5 h-5 text-red-500" />
-                      <span className="font-semibold text-red-800">
-                        {overdueTransactions.length} overdue transaction(s) requiring attention
-                      </span>
-                    </div>
-                  </div>
-                )}
-                <div className="mt-4 p-3 bg-slate-50 rounded-lg">
-                  <p className="text-sm text-slate-600">
-                    <strong>Statement Period:</strong> All time • 
-                    <strong> Last Transaction:</strong> {buyerTransactions.length > 0 
-                      ? format(new Date(buyerTransactions[0].saleDate), 'dd MMM yyyy') 
-                      : 'None'} • 
-                    <strong> Last Payment:</strong> {buyerPayments.length > 0 
-                      ? format(new Date(buyerPayments[0].date), 'dd MMM yyyy') 
-                      : 'None'}
-                  </p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+          {/* Statement Footer */}
+          <div className="text-center text-xs text-slate-500 border-t pt-4">
+            <p>Statement generated on {format(new Date(), 'dd MMM yyyy, HH:mm')} • AS International Business Management System</p>
+            <p className="mt-1">
+              <strong>Legend:</strong> Dr = Debit (Amount Receivable) | Cr = Credit (Amount Received) | 
+              Debit entries increase receivable amount | Credit entries reduce receivable amount
+            </p>
+          </div>
         </div>
       </DialogContent>
     </Dialog>
