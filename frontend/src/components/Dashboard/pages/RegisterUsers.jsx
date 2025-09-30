@@ -150,6 +150,19 @@ const RegisterUsers = () => {
     });
   };
 
+  const handleEditUser = (user) => {
+    setEditingUser(user);
+    setIsEditModalOpen(true);
+  };
+
+  const handleSaveEdit = (updatedUser) => {
+    setUsers(prev => prev.map(u => 
+      u.id === updatedUser.id ? updatedUser : u
+    ));
+    setStatus('✅ User updated successfully');
+    setEditingUser(null);
+  };
+
   const availableDistricts = formData.state ? indianStates[formData.state] || [] : [];
   const availableConstituencies = formData.district ? getConstituencies(formData.district) : [];
 
