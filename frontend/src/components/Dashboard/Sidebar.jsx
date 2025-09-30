@@ -18,7 +18,8 @@ import {
   TrendingUp,
   CreditCard,
   FileText,
-  Settings
+  Settings,
+  TrendingDown
 } from 'lucide-react';
 
 const MenuItem = ({ 
@@ -249,6 +250,85 @@ const Sidebar = ({ currentTab, onTabChange, onLogout, isOpen, onToggle, userRole
                 level={1}
                 isActive={currentTab === 'buyer_payment'}
                 onClick={() => handleItemClick('buyer_payment', 'buyer_management')}
+              />
+            </MenuItem>
+
+            {/* Lender Management */}
+            <MenuItem
+              icon={DollarSign}
+              label="Lender Management"
+              hasChildren={true}
+              isExpanded={expandedMenus.lender_management}
+              onClick={() => toggleMenu('lender_management')}
+            >
+              <MenuItem
+                icon={TrendingUp}
+                label="Money Lent"
+                level={1}
+                isActive={currentTab === 'lender_transactions'}
+                onClick={() => handleItemClick('lender_transactions', 'lender_management')}
+              />
+              <MenuItem
+                icon={CreditCard}
+                label="Lender Payments"
+                level={1}
+                isActive={currentTab === 'lender_payments'}
+                onClick={() => handleItemClick('lender_payments', 'lender_management')}
+              />
+              <MenuItem
+                icon={TrendingUp}
+                label="Investment"
+                level={1}
+                isActive={currentTab === 'investment_transactions'}
+                onClick={() => handleItemClick('investment_transactions', 'lender_management')}
+              />
+            </MenuItem>
+
+            {/* Borrower Management */}
+            <MenuItem
+              icon={TrendingDown}
+              label="Borrower Management"
+              hasChildren={true}
+              isExpanded={expandedMenus.borrower_management}
+              onClick={() => toggleMenu('borrower_management')}
+            >
+              <MenuItem
+                icon={TrendingDown}
+                label="Money Borrowed"
+                level={1}
+                isActive={currentTab === 'borrower_transactions'}
+                onClick={() => handleItemClick('borrower_transactions', 'borrower_management')}
+              />
+              <MenuItem
+                icon={CreditCard}
+                label="Borrower Payments"
+                level={1}
+                isActive={currentTab === 'borrower_payments'}
+                onClick={() => handleItemClick('borrower_payments', 'borrower_management')}
+              />
+            </MenuItem>
+
+            {/* Tanning Management */}
+            <MenuItem
+              icon={Settings}
+              label="Tanning Management"
+              hasChildren={true}
+              isExpanded={expandedMenus.tanning_management}
+              onClick={() => toggleMenu('tanning_management')}
+            >
+              <MenuItem
+                icon={Settings}
+                label="Tanning Transactions"
+                level={1}
+                isActive={currentTab === 'tanning_transactions'}
+                onClick={() => handleItemClick('tanning_transactions', 'tanning_management')}
+              />
+              <MenuItem
+                icon={CreditCard}
+                label="Tanning Payments"
+                level={1}
+                isActive={currentTab === 'tanning_payments'}
+                onClick={() => handleItemClick('tanning_payments', 'tanning_management')}
               />
             </MenuItem>
 
