@@ -1,6 +1,6 @@
 import asyncio
 from datetime import datetime, date
-from auth import get_password_hash
+import hashlib
 from database import (
     users_collection, seller_transactions_collection, seller_payments_collection,
     buyer_transactions_collection, buyer_payments_collection,
