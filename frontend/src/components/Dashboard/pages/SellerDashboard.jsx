@@ -144,6 +144,16 @@ const SellerDashboard = () => {
           </table>
         </div>
       </div>
+
+      {/* Detailed Statement Modal */}
+      <SellerDetailedStatement
+        seller={selectedSeller}
+        isOpen={isStatementModalOpen}
+        onClose={() => {
+          setIsStatementModalOpen(false);
+          setSelectedSeller(null);
+        }}
+      />
     </div>
   );
 };
