@@ -1,8 +1,97 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { Button } from '../../ui/button';
+import { Input } from '../../ui/input';
+import { Label } from '../../ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '../../ui/card';
-import { Info } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../ui/select';
+import { Calendar } from '../../ui/calendar';
+import { Popover, PopoverContent, PopoverTrigger } from '../../ui/popover';
+import { CalendarIcon, Info } from 'lucide-react';
+import { mockBuyerTransactions, formatIndian, generateLogId } from '../../../mockData';
+import { format } from 'date-fns';
 
 const BuyerTransactions = () => {
+  const [formData, setFormData] = useState({
+    buyerName: '',
+    buyerPhone: '',
+    leatherType: 'Raw',
+    quantity: '',
+    categoryA: '',
+    categoryK: '',
+    footMeasurement: '',
+    saleDate: null,
+    paymentDueDate: null,
+    totalPrice: ''
+  });
+  const [status, setStatus] = useState('');
+  const [transactions, setTransactions] = useState(mockBuyerTransactions);
+
+  const handleInputChange = (field, value) => {
+    setFormData(prev => ({
+      ...prev,
+      [field]: value
+    }));
+  };
+
+  const validateCategories = () => {
+    if (formData.leatherType === 'Raw') {
+      const totalCategories = (parseFloat(formData.categoryA) || 0) + (parseFloat(formData.categoryK) || 0);
+      const quantity = parseFloat(formData.quantity) || 0;
+      return totalCategories === quantity;
+    }
+    return true;
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    
+    // Validation
+    if (!formData.buyerName || !formData.totalPrice || !formData.saleDate) {
+      setStatus('❌ Please fill all required fields');
+      return;
+    }
+
+    if (!validateCategories()) {
+      setStatus('❌ For Raw leather type, total categories must equal quantity');
+      return;
+    }
+
+    // Create new transaction
+    const newTransaction = {
+      logId: generateLogId('BP'),
+      buyerId: `B${Date.now()}`,
+      firstName: formData.buyerName.split(' ')[0] || '',
+      lastName: formData.buyerName.split(' ')[1] || '',
+      type: formData.leatherType,
+      quantity: parseFloat(formData.quantity) || 0,
+      description: formData.leatherType === 'Raw' 
+        ? `{A: ${formData.categoryA || 0}, K: ${formData.categoryK || 0}}`
+        : `Foot: ${formData.footMeasurement || 0}`,
+      price: parseFloat(formData.totalPrice) || 0,
+      saleDate: format(formData.saleDate, 'yyyy-MM-dd'),
+      paymentDueDate: formData.paymentDueDate ? format(formData.paymentDueDate, 'yyyy-MM-dd') : null,
+      loggedBy: 'Current User',
+      loggedOn: new Date().toISOString()
+    };
+
+    setTransactions([newTransaction, ...transactions]);
+    setStatus('✅ Buyer transaction logged successfully');
+    
+    // Reset form
+    setFormData({
+      buyerName: '',
+      buyerPhone: '',
+      leatherType: 'Raw',
+      quantity: '',
+      categoryA: '',
+      categoryK: '',
+      footMeasurement: '',
+      saleDate: null,
+      paymentDueDate: null,
+      totalPrice: ''
+    });
+  };
+
   return (
     <div className="space-y-6">
       <Card>
@@ -10,8 +99,182 @@ const BuyerTransactions = () => {
           <CardTitle>Log Buyer Purchase</CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-slate-600">This feature allows logging buyer purchase transactions.</p>
-          <p className="text-slate-500 text-sm mt-2">Implementation coming soon...</p>
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {/* Left Column */}
+              <div className="space-y-4">
+                <div>
+                  <Label htmlFor="buyerName">Buyer Name</Label>
+                  <Input
+                    id="buyerName"
+                    value={formData.buyerName}
+                    onChange={(e) => handleInputChange('buyerName', e.target.value)}
+                    placeholder="Enter buyer name"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="buyerPhone">Phone & Address</Label>
+                  <Input
+                    id="buyerPhone"
+                    value={formData.buyerPhone}
+                    onChange={(e) => handleInputChange('buyerPhone', e.target.value)}
+                    placeholder="Enter phone & address"
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="leatherType">Leather Type</Label>
+                  <Select value={formData.leatherType} onValueChange={(value) => handleInputChange('leatherType', value)}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Raw">Raw</SelectItem>
+                      <SelectItem value="Blue">Blue</SelectItem>
+                      <SelectItem value="Blue to Blue">Blue to Blue</SelectItem>
+                      <SelectItem value="Finish">Finish</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <Label htmlFor="quantity">Quantity</Label>
+                  <Input
+                    id="quantity"
+                    type="number"
+                    value={formData.quantity}
+                    onChange={(e) => handleInputChange('quantity', e.target.value)}
+                    placeholder="Enter quantity"
+                    required
+                  />
+                </div>
+
+                {formData.leatherType === 'Raw' && (
+                  <div className="space-y-4">
+                    <h4 className="font-semibold">Category Breakup</h4>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label htmlFor="categoryA">Category A</Label>
+                        <Input
+                          id="categoryA"
+                          type="number"
+                          value={formData.categoryA}
+                          onChange={(e) => handleInputChange('categoryA', e.target.value)}
+                          placeholder="0"
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="categoryK">Category K</Label>
+                        <Input
+                          id="categoryK"
+                          type="number"
+                          value={formData.categoryK}
+                          onChange={(e) => handleInputChange('categoryK', e.target.value)}
+                          placeholder="0"
+                        />
+                      </div>
+                    </div>
+                    {!validateCategories() && formData.quantity && (formData.categoryA || formData.categoryK) && (
+                      <p className="text-red-600 text-sm">
+                        ❌ Total categories must equal quantity
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {(formData.leatherType === 'Blue' || formData.leatherType === 'Finish') && (
+                  <div>
+                    <Label htmlFor="footMeasurement">Foot Measurement</Label>
+                    <Input
+                      id="footMeasurement"
+                      type="number"
+                      step="0.01"
+                      value={formData.footMeasurement}
+                      onChange={(e) => handleInputChange('footMeasurement', e.target.value)}
+                      placeholder="0.00"
+                    />
+                  </div>
+                )}
+              </div>
+
+              {/* Right Column */}
+              <div className="space-y-4">
+                <div>
+                  <Label>Sale Date</Label>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        className="w-full justify-start text-left font-normal"
+                      >
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {formData.saleDate ? format(formData.saleDate, 'dd/MM/yyyy') : 'Pick a date'}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0">
+                      <Calendar
+                        mode="single"
+                        selected={formData.saleDate}
+                        onSelect={(date) => handleInputChange('saleDate', date)}
+                        initialFocus
+                      />
+                    </PopoverContent>
+                  </Popover>
+                </div>
+
+                <div>
+                  <Label>Payment Due Date</Label>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        className="w-full justify-start text-left font-normal"
+                      >
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {formData.paymentDueDate ? format(formData.paymentDueDate, 'dd/MM/yyyy') : 'Pick a date'}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0">
+                      <Calendar
+                        mode="single"
+                        selected={formData.paymentDueDate}
+                        onSelect={(date) => handleInputChange('paymentDueDate', date)}
+                        initialFocus
+                      />
+                    </PopoverContent>
+                  </Popover>
+                </div>
+
+                <div>
+                  <Label htmlFor="totalPrice">Total Price (₹)</Label>
+                  <Input
+                    id="totalPrice"
+                    type="number"
+                    value={formData.totalPrice}
+                    onChange={(e) => handleInputChange('totalPrice', e.target.value)}
+                    placeholder="Enter total price"
+                    required
+                  />
+                </div>
+
+                <Button type="submit" className="w-full">
+                  Log Transaction
+                </Button>
+              </div>
+            </div>
+
+            {status && (
+              <div className={`p-4 rounded-md ${
+                status.includes('✅') 
+                  ? 'bg-green-50 border border-green-200 text-green-700' 
+                  : 'bg-red-50 border border-red-200 text-red-700'
+              }`}>
+                {status}
+              </div>
+            )}
+          </form>
         </CardContent>
       </Card>
 
@@ -24,6 +287,53 @@ const BuyerTransactions = () => {
           </span>
         </div>
       </div>
+
+      {/* Transactions Table */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Buyer Transactions Log</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="overflow-x-auto">
+            <table className="min-w-full divide-y divide-slate-200">
+              <thead className="bg-slate-50">
+                <tr>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Log ID</th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Buyer</th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Type</th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Quantity</th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Price</th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Sale Date</th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Due Date</th>
+                </tr>
+              </thead>
+              <tbody className="bg-white divide-y divide-slate-200">
+                {transactions.map((transaction) => (
+                  <tr
+                    key={transaction.logId}
+                    className="hover:bg-slate-50 cursor-pointer"
+                    onDoubleClick={() => alert(`Edit transaction ${transaction.logId}`)}
+                  >
+                    <td className="px-4 py-4 text-sm text-slate-900">{transaction.logId}</td>
+                    <td className="px-4 py-4 text-sm text-slate-900">
+                      {transaction.firstName} {transaction.lastName}
+                    </td>
+                    <td className="px-4 py-4 text-sm text-slate-600">{transaction.type}</td>
+                    <td className="px-4 py-4 text-sm text-slate-600">{transaction.quantity}</td>
+                    <td className="px-4 py-4 text-sm text-slate-600">{formatIndian(transaction.price)}</td>
+                    <td className="px-4 py-4 text-sm text-slate-600">
+                      {new Date(transaction.saleDate).toLocaleDateString('en-IN')}
+                    </td>
+                    <td className="px-4 py-4 text-sm text-slate-600">
+                      {transaction.paymentDueDate ? new Date(transaction.paymentDueDate).toLocaleDateString('en-IN') : 'N/A'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 };
