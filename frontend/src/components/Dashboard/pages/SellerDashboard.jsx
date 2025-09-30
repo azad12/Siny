@@ -46,6 +46,11 @@ const SellerDashboard = () => {
   
   const breakdownArray = Object.values(sellerBreakdown);
 
+  const handleSellerDoubleClick = (seller) => {
+    setSelectedSeller(seller);
+    setIsStatementModalOpen(true);
+  };
+
   return (
     <div className="space-y-6">
       {/* Summary Cards */}
