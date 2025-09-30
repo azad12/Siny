@@ -80,6 +80,20 @@ const DashboardLayout = ({ user, onLogout }) => {
         return <ExpensesAnalytics />;
       case 'purchase_analytics':
         return <PurchaseAnalytics />;
+      case 'lender_transactions':
+        return <LenderTransactions />;
+      case 'lender_payments':
+        return <LenderPayments />;
+      case 'investment_transactions':
+        return <InvestmentTransactions />;
+      case 'borrower_transactions':
+        return <BorrowerTransactions />;
+      case 'borrower_payments':
+        return <BorrowerPayments />;
+      case 'tanning_transactions':
+        return <TanningTransactions />;
+      case 'tanning_payments':
+        return <TanningPayments />;
       default:
         return <SellerDashboard />;
     }
