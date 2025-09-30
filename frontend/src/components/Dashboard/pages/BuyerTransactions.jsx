@@ -95,6 +95,19 @@ const BuyerTransactions = () => {
     });
   };
 
+  const handleEditTransaction = (transaction) => {
+    setEditingTransaction(transaction);
+    setIsEditModalOpen(true);
+  };
+
+  const handleSaveEdit = (updatedTransaction) => {
+    setTransactions(prev => prev.map(t => 
+      t.logId === updatedTransaction.logId ? updatedTransaction : t
+    ));
+    setStatus('✅ Transaction updated successfully');
+    setEditingTransaction(null);
+  };
+
   return (
     <div className="space-y-6">
       <Card>
