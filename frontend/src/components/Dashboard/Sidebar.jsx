@@ -386,6 +386,34 @@ const Sidebar = ({ currentTab, onTabChange, onLogout, isOpen, onToggle, userRole
                 isActive={currentTab === 'purchase_analytics'}
                 onClick={() => handleItemClick('purchase_analytics', 'analytics')}
               />
+              <MenuItem
+                icon={ShoppingCart}
+                label="Buyer Purchase Analytics"
+                level={1}
+                isActive={currentTab === 'buyer_purchase_analytics'}
+                onClick={() => handleItemClick('buyer_purchase_analytics', 'analytics')}
+              />
+              <MenuItem
+                icon={CreditCard}
+                label="Buyer Payment Tracking"
+                level={1}
+                isActive={currentTab === 'buyer_payment_tracking'}
+                onClick={() => handleItemClick('buyer_payment_tracking', 'analytics')}
+              />
+              <MenuItem
+                icon={Building2}
+                label="Seller Payment Tracking"
+                level={1}
+                isActive={currentTab === 'seller_payment_tracking'}
+                onClick={() => handleItemClick('seller_payment_tracking', 'analytics')}
+              />
+              <MenuItem
+                icon={PieChart}
+                label="Monthly Analytics"
+                level={1}
+                isActive={currentTab === 'monthly_analytics'}
+                onClick={() => handleItemClick('monthly_analytics', 'analytics')}
+              />
             </MenuItem>
 
             {/* Logout */}
