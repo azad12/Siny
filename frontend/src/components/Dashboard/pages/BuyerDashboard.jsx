@@ -46,6 +46,11 @@ const BuyerDashboard = () => {
   
   const breakdownArray = Object.values(buyerBreakdown);
 
+  const handleBuyerDoubleClick = (buyer) => {
+    setSelectedBuyer(buyer);
+    setIsStatementModalOpen(true);
+  };
+
   return (
     <div className="space-y-6">
       {/* Summary Cards */}
