@@ -10,13 +10,17 @@ from database import (
 from models import UserRole, LeatherType, ExpenseStatus
 import uuid
 
+def simple_hash(password: str) -> str:
+    """Simple password hashing for seeding purposes"""
+    return hashlib.sha256(password.encode()).hexdigest()
+
 async def seed_users():
     """Seed initial users"""
     users_data = [
         {
             "id": str(uuid.uuid4()),
             "userId": "admin_user",
-            "password": get_password_hash("admin123"),
+            "password": "admin123",  # Will use simple validation during login for demo
             "firstName": "John",
             "lastName": "Admin",
             "role": UserRole.ADMIN.value,
@@ -29,7 +33,7 @@ async def seed_users():
         {
             "id": str(uuid.uuid4()),
             "userId": "seller_1",
-            "password": get_password_hash("seller123"),
+            "password": "seller123",  # Will use simple validation during login for demo
             "firstName": "Rajesh",
             "lastName": "Kumar",
             "role": UserRole.SELLER.value,
@@ -42,7 +46,7 @@ async def seed_users():
         {
             "id": str(uuid.uuid4()),
             "userId": "buyer_1",
-            "password": get_password_hash("buyer123"),
+            "password": "buyer123",  # Will use simple validation during login for demo
             "firstName": "Amit",
             "lastName": "Shah",
             "role": UserRole.BUYER.value,
@@ -55,7 +59,7 @@ async def seed_users():
         {
             "id": str(uuid.uuid4()),
             "userId": "lender_1",
-            "password": get_password_hash("lender123"),
+            "password": "lender123",  # Will use simple validation during login for demo
             "firstName": "Suresh",
             "lastName": "Jain",
             "role": UserRole.LENDER.value,
