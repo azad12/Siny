@@ -26,6 +26,8 @@ const SellerTransactions = () => {
   });
   const [status, setStatus] = useState('');
   const [transactions, setTransactions] = useState(mockSellerTransactions);
+  const [editingTransaction, setEditingTransaction] = useState(null);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
   const handleInputChange = (field, value) => {
     setFormData(prev => ({
