@@ -1,0 +1,265 @@
+import React, { useState } from 'react';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '../../ui/dialog';
+import { Button } from '../../ui/button';
+import { Input } from '../../ui/input';
+import { Label } from '../../ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../ui/select';
+import { Calendar } from '../../ui/calendar';
+import { Popover, PopoverContent, PopoverTrigger } from '../../ui/popover';
+import { CalendarIcon } from 'lucide-react';
+import { format, parseISO } from 'date-fns';
+
+const EditBuyerTransactionModal = ({ transaction, isOpen, onClose, onSave }) => {
+  const [formData, setFormData] = useState({
+    buyerName: `${transaction?.firstName || ''} ${transaction?.lastName || ''}`.trim(),
+    leatherType: transaction?.type || 'Raw',
+    quantity: transaction?.quantity?.toString() || '',
+    categoryA: '',
+    categoryK: '',
+    footMeasurement: '',
+    saleDate: transaction?.saleDate ? parseISO(transaction.saleDate) : null,
+    paymentDueDate: transaction?.paymentDueDate ? parseISO(transaction.paymentDueDate) : null,
+    totalPrice: transaction?.price?.toString() || ''
+  });
+
+  React.useEffect(() => {
+    if (transaction) {
+      // Parse description for categories
+      if (transaction.description && transaction.description.includes('{')) {
+        const match = transaction.description.match(/\{A:\s*(\d+),\s*K:\s*(\d+)\}/);
+        if (match) {
+          setFormData(prev => ({
+            ...prev,
+            categoryA: match[1],
+            categoryK: match[2]
+          }));
+        }
+      } else if (transaction.description && transaction.description.includes('Foot:')) {
+        const match = transaction.description.match(/Foot:\s*([\d.]+)/);
+        if (match) {
+          setFormData(prev => ({
+            ...prev,
+            footMeasurement: match[1]
+          }));
+        }
+      }
+    }
+  }, [transaction]);
+
+  const handleInputChange = (field, value) => {
+    setFormData(prev => ({
+      ...prev,
+      [field]: value
+    }));
+  };
+
+  const validateCategories = () => {
+    if (formData.leatherType === 'Raw') {
+      const totalCategories = (parseFloat(formData.categoryA) || 0) + (parseFloat(formData.categoryK) || 0);
+      const quantity = parseFloat(formData.quantity) || 0;
+      return totalCategories === quantity;
+    }
+    return true;
+  };
+
+  const handleSave = () => {
+    if (!validateCategories()) {
+      alert('❌ For Raw leather type, total categories must equal quantity');
+      return;
+    }
+
+    const updatedTransaction = {
+      ...transaction,
+      firstName: formData.buyerName.split(' ')[0] || '',
+      lastName: formData.buyerName.split(' ')[1] || '',
+      type: formData.leatherType,
+      quantity: parseFloat(formData.quantity) || 0,
+      description: formData.leatherType === 'Raw' 
+        ? `{A: ${formData.categoryA || 0}, K: ${formData.categoryK || 0}}`
+        : `Foot: ${formData.footMeasurement || 0}`,
+      price: parseFloat(formData.totalPrice) || 0,
+      saleDate: formData.saleDate ? format(formData.saleDate, 'yyyy-MM-dd') : transaction.saleDate,
+      paymentDueDate: formData.paymentDueDate ? format(formData.paymentDueDate, 'yyyy-MM-dd') : transaction.paymentDueDate,
+      updatedOn: new Date().toISOString()
+    };
+
+    onSave(updatedTransaction);
+    onClose();
+  };
+
+  if (!transaction) return null;
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>Edit Buyer Transaction</DialogTitle>
+          <DialogDescription>
+            Transaction ID: {transaction.logId}
+          </DialogDescription>
+        </DialogHeader>
+        
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* Left Column */}
+            <div className="space-y-4">
+              <div>
+                <Label htmlFor="buyerName">Buyer Name</Label>
+                <Input
+                  id="buyerName"
+                  value={formData.buyerName}
+                  onChange={(e) => handleInputChange('buyerName', e.target.value)}
+                  placeholder="Enter buyer name"
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="leatherType">Leather Type</Label>
+                <Select value={formData.leatherType} onValueChange={(value) => handleInputChange('leatherType', value)}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Raw">Raw</SelectItem>
+                    <SelectItem value="Blue">Blue</SelectItem>
+                    <SelectItem value="Blue to Blue">Blue to Blue</SelectItem>
+                    <SelectItem value="Finish">Finish</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <Label htmlFor="quantity">Quantity</Label>
+                <Input
+                  id="quantity"
+                  type="number"
+                  value={formData.quantity}
+                  onChange={(e) => handleInputChange('quantity', e.target.value)}
+                  placeholder="Enter quantity"
+                />
+              </div>
+
+              {formData.leatherType === 'Raw' && (
+                <div className="space-y-4">
+                  <h4 className="font-semibold">Category Breakup</h4>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="categoryA">Category A</Label>
+                      <Input
+                        id="categoryA"
+                        type="number"
+                        value={formData.categoryA}
+                        onChange={(e) => handleInputChange('categoryA', e.target.value)}
+                        placeholder="0"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="categoryK">Category K</Label>
+                      <Input
+                        id="categoryK"
+                        type="number"
+                        value={formData.categoryK}
+                        onChange={(e) => handleInputChange('categoryK', e.target.value)}
+                        placeholder="0"
+                      />
+                    </div>
+                  </div>
+                  {!validateCategories() && formData.quantity && (formData.categoryA || formData.categoryK) && (
+                    <p className="text-red-600 text-sm">
+                      ❌ Total categories must equal quantity
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {(formData.leatherType === 'Blue' || formData.leatherType === 'Finish') && (
+                <div>
+                  <Label htmlFor="footMeasurement">Foot Measurement</Label>
+                  <Input
+                    id="footMeasurement"
+                    type="number"
+                    step="0.01"
+                    value={formData.footMeasurement}
+                    onChange={(e) => handleInputChange('footMeasurement', e.target.value)}
+                    placeholder="0.00"
+                  />
+                </div>
+              )}
+            </div>
+
+            {/* Right Column */}
+            <div className="space-y-4">
+              <div>
+                <Label>Sale Date</Label>
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant="outline"
+                      className="w-full justify-start text-left font-normal"
+                    >
+                      <CalendarIcon className="mr-2 h-4 w-4" />
+                      {formData.saleDate ? format(formData.saleDate, 'dd/MM/yyyy') : 'Pick a date'}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0">
+                    <Calendar
+                      mode="single"
+                      selected={formData.saleDate}
+                      onSelect={(date) => handleInputChange('saleDate', date)}
+                      initialFocus
+                    />
+                  </PopoverContent>
+                </Popover>
+              </div>
+
+              <div>
+                <Label>Payment Due Date</Label>
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant="outline"
+                      className="w-full justify-start text-left font-normal"
+                    >
+                      <CalendarIcon className="mr-2 h-4 w-4" />
+                      {formData.paymentDueDate ? format(formData.paymentDueDate, 'dd/MM/yyyy') : 'Pick a date'}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0">
+                    <Calendar
+                      mode="single"
+                      selected={formData.paymentDueDate}
+                      onSelect={(date) => handleInputChange('paymentDueDate', date)}
+                      initialFocus
+                    />
+                  </PopoverContent>
+                </Popover>
+              </div>
+
+              <div>
+                <Label htmlFor="totalPrice">Total Price (₹)</Label>
+                <Input
+                  id="totalPrice"
+                  type="number"
+                  value={formData.totalPrice}
+                  onChange={(e) => handleInputChange('totalPrice', e.target.value)}
+                  placeholder="Enter total price"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="flex justify-end space-x-2">
+            <Button variant="outline" onClick={onClose}>
+              Cancel
+            </Button>
+            <Button onClick={handleSave}>
+              Save Changes
+            </Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+export default EditBuyerTransactionModal;
