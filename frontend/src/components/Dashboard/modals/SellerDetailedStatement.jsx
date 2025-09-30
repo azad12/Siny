@@ -4,7 +4,7 @@ import { Badge } from '../../ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '../../ui/card';
 import { Building2, CreditCard, FileText, Calendar } from 'lucide-react';
 import { mockSellerTransactions, mockSellerPayments, formatIndian } from '../../../mockData';
-import { format } from 'date-fns';
+import { format, parseISO } from 'date-fns';
 
 const SellerDetailedStatement = ({ seller, isOpen, onClose }) => {
   if (!seller) return null;
@@ -19,201 +19,213 @@ const SellerDetailedStatement = ({ seller, isOpen, onClose }) => {
     `${p.firstName} ${p.lastName}` === seller.name
   );
 
-  // Calculate totals
-  const totalTransactions = sellerTransactions.reduce((sum, t) => sum + t.price, 0);
-  const totalPayments = sellerPayments.reduce((sum, p) => sum + p.paymentMade, 0);
-  const remainingBalance = totalTransactions - totalPayments;
+  // Create chronological statement entries
+  const statementEntries = [];
+
+  // Add transactions as debits (we owe them money)
+  sellerTransactions.forEach(transaction => {
+    statementEntries.push({
+      date: new Date(transaction.purchaseDate),
+      dateStr: transaction.purchaseDate,
+      type: 'Transaction',
+      description: `Purchase - ${transaction.type} Leather (Qty: ${transaction.quantity}) - ${transaction.description}`,
+      reference: transaction.logId,
+      debit: transaction.price,
+      credit: 0,
+      source: transaction.leatherSource,
+      leatherType: transaction.type
+    });
+  });
+
+  // Add payments as credits (reduces what we owe)
+  sellerPayments.forEach(payment => {
+    statementEntries.push({
+      date: new Date(payment.date),
+      dateStr: payment.date,
+      type: 'Payment',
+      description: `Payment Made - ${payment.leatherType} Leather${payment.assocMonth ? ` (${format(new Date(payment.assocMonth), 'MMM yyyy')})` : ''}`,
+      reference: payment.logId,
+      debit: 0,
+      credit: payment.paymentMade,
+      leatherType: payment.leatherType
+    });
+  });
+
+  // Sort entries by date (oldest first)
+  statementEntries.sort((a, b) => a.date - b.date);
+
+  // Calculate running balance
+  let runningBalance = 0;
+  statementEntries.forEach(entry => {
+    runningBalance += entry.debit - entry.credit;
+    entry.balance = runningBalance;
+  });
+
+  const totalDebits = statementEntries.reduce((sum, entry) => sum + entry.debit, 0);
+  const totalCredits = statementEntries.reduce((sum, entry) => sum + entry.credit, 0);
+  const finalBalance = totalDebits - totalCredits;
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-7xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Building2 className="w-6 h-6 text-blue-500" />
-            Detailed Statement - {seller.name}
+            Account Statement - {seller.name}
           </DialogTitle>
         </DialogHeader>
         
         <div className="space-y-6">
-          {/* Summary Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-lg flex items-center gap-2">
-                  <FileText className="w-5 h-5 text-blue-500" />
-                  Total Purchases
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold text-blue-600">
-                  {formatIndian(totalTransactions)}
-                </div>
-                <p className="text-sm text-slate-500">{sellerTransactions.length} transactions</p>
-              </CardContent>
-            </Card>
-            
-            <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-lg flex items-center gap-2">
-                  <CreditCard className="w-5 h-5 text-green-500" />
-                  Total Payments
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold text-green-600">
-                  {formatIndian(totalPayments)}
-                </div>
-                <p className="text-sm text-slate-500">{sellerPayments.length} payments</p>
-              </CardContent>
-            </Card>
-            
-            <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-lg">Outstanding Balance</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className={`text-2xl font-bold ${remainingBalance > 0 ? 'text-red-600' : 'text-green-600'}`}>
-                  {formatIndian(remainingBalance)}
-                </div>
-                <p className="text-sm text-slate-500">
-                  {remainingBalance > 0 ? 'Amount Due' : 'Overpaid'}
-                </p>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Transactions Section */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Purchase Transactions</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {sellerTransactions.length > 0 ? (
-                <div className="overflow-x-auto">
-                  <table className="min-w-full divide-y divide-slate-200">
-                    <thead className="bg-slate-50">
-                      <tr>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Date</th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Log ID</th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Leather Type</th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Quantity</th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Description</th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Amount</th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Source</th>
-                      </tr>
-                    </thead>
-                    <tbody className="bg-white divide-y divide-slate-200">
-                      {sellerTransactions.map((transaction) => (
-                        <tr key={transaction.logId} className="hover:bg-slate-50">
-                          <td className="px-4 py-4 text-sm text-slate-600">
-                            {format(new Date(transaction.purchaseDate), 'dd/MM/yyyy')}
-                          </td>
-                          <td className="px-4 py-4 text-sm text-slate-900">{transaction.logId}</td>
-                          <td className="px-4 py-4 text-sm">
-                            <Badge variant="outline">{transaction.type}</Badge>
-                          </td>
-                          <td className="px-4 py-4 text-sm text-slate-600">{transaction.quantity}</td>
-                          <td className="px-4 py-4 text-sm text-slate-600">{transaction.description}</td>
-                          <td className="px-4 py-4 text-sm font-semibold text-blue-600">
-                            {formatIndian(transaction.price)}
-                          </td>
-                          <td className="px-4 py-4 text-sm text-slate-600">{transaction.leatherSource}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              ) : (
-                <p className="text-center text-slate-500 py-4">No transactions found</p>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* Payments Section */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Payment History</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {sellerPayments.length > 0 ? (
-                <div className="overflow-x-auto">
-                  <table className="min-w-full divide-y divide-slate-200">
-                    <thead className="bg-slate-50">
-                      <tr>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Date</th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Log ID</th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Amount</th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Leather Type</th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Associated Month</th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Logged By</th>
-                      </tr>
-                    </thead>
-                    <tbody className="bg-white divide-y divide-slate-200">
-                      {sellerPayments.map((payment) => (
-                        <tr key={payment.logId} className="hover:bg-slate-50">
-                          <td className="px-4 py-4 text-sm text-slate-600">
-                            {format(new Date(payment.date), 'dd/MM/yyyy')}
-                          </td>
-                          <td className="px-4 py-4 text-sm text-slate-900">{payment.logId}</td>
-                          <td className="px-4 py-4 text-sm font-semibold text-green-600">
-                            {formatIndian(payment.paymentMade)}
-                          </td>
-                          <td className="px-4 py-4 text-sm">
-                            <Badge variant="outline">{payment.leatherType}</Badge>
-                          </td>
-                          <td className="px-4 py-4 text-sm text-slate-600">
-                            {payment.assocMonth ? format(new Date(payment.assocMonth), 'MMM yyyy') : 'N/A'}
-                          </td>
-                          <td className="px-4 py-4 text-sm text-slate-600">{payment.loggedBy}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              ) : (
-                <p className="text-center text-slate-500 py-4">No payments found</p>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* Summary Statement */}
+          {/* Account Summary Header */}
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Calendar className="w-5 h-5 text-purple-500" />
+                <FileText className="w-5 h-5 text-blue-500" />
                 Account Summary
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="space-y-3">
-                <div className="flex justify-between items-center py-2 border-b">
-                  <span className="text-slate-600">Total Purchase Value:</span>
-                  <span className="font-semibold text-blue-600">{formatIndian(totalTransactions)}</span>
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div className="text-center p-3 bg-blue-50 rounded-lg">
+                  <div className="text-sm text-blue-600 font-medium">Total Purchases</div>
+                  <div className="text-xl font-bold text-blue-700">{formatIndian(totalDebits)}</div>
+                  <div className="text-xs text-blue-500">{sellerTransactions.length} transactions</div>
                 </div>
-                <div className="flex justify-between items-center py-2 border-b">
-                  <span className="text-slate-600">Total Payments Received:</span>
-                  <span className="font-semibold text-green-600">{formatIndian(totalPayments)}</span>
+                <div className="text-center p-3 bg-green-50 rounded-lg">
+                  <div className="text-sm text-green-600 font-medium">Total Payments</div>
+                  <div className="text-xl font-bold text-green-700">{formatIndian(totalCredits)}</div>
+                  <div className="text-xs text-green-500">{sellerPayments.length} payments</div>
                 </div>
-                <div className="flex justify-between items-center py-2 border-b border-slate-300">
-                  <span className="font-semibold text-slate-800">Outstanding Balance:</span>
-                  <span className={`font-bold text-lg ${remainingBalance > 0 ? 'text-red-600' : 'text-green-600'}`}>
-                    {formatIndian(remainingBalance)}
-                  </span>
+                <div className={`text-center p-3 rounded-lg ${finalBalance > 0 ? 'bg-red-50' : 'bg-green-50'}`}>
+                  <div className={`text-sm font-medium ${finalBalance > 0 ? 'text-red-600' : 'text-green-600'}`}>
+                    Outstanding Balance
+                  </div>
+                  <div className={`text-xl font-bold ${finalBalance > 0 ? 'text-red-700' : 'text-green-700'}`}>
+                    {formatIndian(Math.abs(finalBalance))}
+                  </div>
+                  <div className={`text-xs ${finalBalance > 0 ? 'text-red-500' : 'text-green-500'}`}>
+                    {finalBalance > 0 ? 'Amount Payable' : 'Overpaid'}
+                  </div>
                 </div>
-                <div className="mt-4 p-3 bg-slate-50 rounded-lg">
-                  <p className="text-sm text-slate-600">
-                    <strong>Statement Period:</strong> All time • 
-                    <strong> Last Transaction:</strong> {sellerTransactions.length > 0 
-                      ? format(new Date(sellerTransactions[0].purchaseDate), 'dd MMM yyyy') 
-                      : 'None'} • 
-                    <strong> Last Payment:</strong> {sellerPayments.length > 0 
-                      ? format(new Date(sellerPayments[0].date), 'dd MMM yyyy') 
-                      : 'None'}
-                  </p>
+                <div className="text-center p-3 bg-slate-50 rounded-lg">
+                  <div className="text-sm text-slate-600 font-medium">Statement Period</div>
+                  <div className="text-lg font-bold text-slate-700">All Time</div>
+                  <div className="text-xs text-slate-500">{statementEntries.length} entries</div>
                 </div>
               </div>
             </CardContent>
           </Card>
+
+          {/* Chronological Statement */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Calendar className="w-5 h-5 text-purple-500" />
+                Chronological Account Statement
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {statementEntries.length > 0 ? (
+                <div className="overflow-x-auto">
+                  <table className="min-w-full divide-y divide-slate-200">
+                    <thead className="bg-slate-50">
+                      <tr>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Date</th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Reference</th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Description</th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Type</th>
+                        <th className="px-4 py-3 text-right text-xs font-medium text-slate-500 uppercase">Debit (Dr.)</th>
+                        <th className="px-4 py-3 text-right text-xs font-medium text-slate-500 uppercase">Credit (Cr.)</th>
+                        <th className="px-4 py-3 text-right text-xs font-medium text-slate-500 uppercase">Balance</th>
+                      </tr>
+                    </thead>
+                    <tbody className="bg-white divide-y divide-slate-200">
+                      {statementEntries.map((entry, index) => (
+                        <tr key={`${entry.reference}-${index}`} className="hover:bg-slate-50">
+                          <td className="px-4 py-4 text-sm text-slate-700 font-medium">
+                            {format(entry.date, 'dd/MM/yyyy')}
+                          </td>
+                          <td className="px-4 py-4 text-sm text-slate-600">
+                            {entry.reference}
+                          </td>
+                          <td className="px-4 py-4 text-sm text-slate-700 max-w-xs">
+                            {entry.description}
+                            {entry.source && (
+                              <div className="text-xs text-slate-500 mt-1">Source: {entry.source}</div>
+                            )}
+                          </td>
+                          <td className="px-4 py-4 text-sm">
+                            <Badge 
+                              className={`${
+                                entry.type === 'Transaction' 
+                                  ? 'bg-blue-100 text-blue-800' 
+                                  : 'bg-green-100 text-green-800'
+                              }`}
+                            >
+                              {entry.leatherType} - {entry.type}
+                            </Badge>
+                          </td>
+                          <td className="px-4 py-4 text-sm text-right font-semibold">
+                            {entry.debit > 0 ? (
+                              <span className="text-red-600">{formatIndian(entry.debit)}</span>
+                            ) : (
+                              <span className="text-slate-300">-</span>
+                            )}
+                          </td>
+                          <td className="px-4 py-4 text-sm text-right font-semibold">
+                            {entry.credit > 0 ? (
+                              <span className="text-green-600">{formatIndian(entry.credit)}</span>
+                            ) : (
+                              <span className="text-slate-300">-</span>
+                            )}
+                          </td>
+                          <td className="px-4 py-4 text-sm text-right font-bold">
+                            <span className={entry.balance > 0 ? 'text-red-600' : entry.balance < 0 ? 'text-green-600' : 'text-slate-600'}>
+                              {formatIndian(Math.abs(entry.balance))}
+                              {entry.balance > 0 && <span className="text-xs ml-1">Dr</span>}
+                              {entry.balance < 0 && <span className="text-xs ml-1">Cr</span>}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                    <tfoot className="bg-slate-100">
+                      <tr className="font-bold">
+                        <td colSpan="4" className="px-4 py-3 text-right text-slate-700">
+                          <strong>TOTALS:</strong>
+                        </td>
+                        <td className="px-4 py-3 text-right text-red-600 font-bold">
+                          {formatIndian(totalDebits)}
+                        </td>
+                        <td className="px-4 py-3 text-right text-green-600 font-bold">
+                          {formatIndian(totalCredits)}
+                        </td>
+                        <td className={`px-4 py-3 text-right font-bold ${finalBalance > 0 ? 'text-red-600' : finalBalance < 0 ? 'text-green-600' : 'text-slate-600'}`}>
+                          {formatIndian(Math.abs(finalBalance))}
+                          {finalBalance > 0 && <span className="text-xs ml-1">Dr</span>}
+                          {finalBalance < 0 && <span className="text-xs ml-1">Cr</span>}
+                        </td>
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+              ) : (
+                <div className="text-center py-8">
+                  <FileText className="w-12 h-12 mx-auto text-slate-400 mb-4" />
+                  <p className="text-slate-500">No transactions found for this seller</p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Statement Footer */}
+          <div className="text-center text-xs text-slate-500 border-t pt-4">
+            <p>Statement generated on {format(new Date(), 'dd MMM yyyy, HH:mm')} • AS International Business Management System</p>
+            <p className="mt-1">
+              <strong>Legend:</strong> Dr = Debit (Amount Payable) | Cr = Credit (Amount Paid) | 
+              Debit entries increase payable amount | Credit entries reduce payable amount
+            </p>
+          </div>
         </div>
       </DialogContent>
     </Dialog>
