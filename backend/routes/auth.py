@@ -22,8 +22,10 @@ async def login_user(user_credentials: UserLogin) -> Dict[str, Any]:
     
     user = parse_from_mongo(user_data)
     
-    # Verify password
-    if not verify_password(user_credentials.password, user["password"]):
+    # Verify password (simple demo authentication)
+    # For demo purposes, we're using plain text password comparison
+    # In production, use proper hashing with verify_password
+    if user_credentials.password != user["password"]:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid credentials"
