@@ -98,6 +98,14 @@ const DashboardLayout = ({ user, onLogout }) => {
         return <TanningTransactions />;
       case 'tanning_payments':
         return <TanningPayments />;
+      case 'buyer_purchase_analytics':
+        return <BuyerPurchaseAnalytics />;
+      case 'buyer_payment_tracking':
+        return <BuyerPaymentTracking />;
+      case 'seller_payment_tracking':
+        return <SellerPaymentTracking />;
+      case 'monthly_analytics':
+        return <MonthlyAnalytics />;
       default:
         return <SellerDashboard />;
     }
