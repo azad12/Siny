@@ -6,6 +6,8 @@ import SellerDetailedStatement from '../modals/SellerDetailedStatement';
 
 const SellerDashboard = () => {
   const summary = calculateSellerSummary();
+  const [selectedSeller, setSelectedSeller] = useState(null);
+  const [isStatementModalOpen, setIsStatementModalOpen] = useState(false);
   
   // Create breakdown data by combining transactions and payments
   const sellerBreakdown = mockSellerTransactions.reduce((acc, transaction) => {
