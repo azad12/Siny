@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Building2, CreditCard, AlertCircle, Info } from 'lucide-react';
 import ValueBox from '../ValueBox';
 import { calculateSellerSummary, mockSellerTransactions, mockSellerPayments, formatIndian } from '../../../mockData';
+import SellerDetailedStatement from '../modals/SellerDetailedStatement';
 
 const SellerDashboard = () => {
   const summary = calculateSellerSummary();
