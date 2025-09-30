@@ -51,6 +51,8 @@ const RegisterUsers = () => {
   });
   const [status, setStatus] = useState('');
   const [users, setUsers] = useState(mockUsers);
+  const [editingUser, setEditingUser] = useState(null);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
   const handleInputChange = (field, value) => {
     setFormData(prev => {
