@@ -119,9 +119,7 @@ const BuyerDashboard = () => {
                 <tr
                   key={buyer.id}
                   className="hover:bg-slate-50 cursor-pointer transition-colors"
-                  onDoubleClick={() => {
-                    alert(`Opening detailed statement for ${buyer.name}`);
-                  }}
+                  onDoubleClick={() => handleBuyerDoubleClick(buyer)}
                 >
                   <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-slate-900">
                     {buyer.name}
