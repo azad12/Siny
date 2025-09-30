@@ -350,6 +350,17 @@ const BuyerTransactions = () => {
           </div>
         </CardContent>
       </Card>
+
+      {/* Edit Modal */}
+      <EditBuyerTransactionModal
+        transaction={editingTransaction}
+        isOpen={isEditModalOpen}
+        onClose={() => {
+          setIsEditModalOpen(false);
+          setEditingTransaction(null);
+        }}
+        onSave={handleSaveEdit}
+      />
     </div>
   );
 };
