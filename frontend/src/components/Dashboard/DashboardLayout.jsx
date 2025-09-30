@@ -17,6 +17,13 @@ import OpenExpenses from './pages/OpenExpenses';
 import RegisterUsers from './pages/RegisterUsers';
 import ExpensesAnalytics from './pages/ExpensesAnalytics';
 import PurchaseAnalytics from './pages/PurchaseAnalytics';
+import LenderTransactions from './pages/LenderTransactions';
+import LenderPayments from './pages/LenderPayments';
+import InvestmentTransactions from './pages/InvestmentTransactions';
+import BorrowerTransactions from './pages/BorrowerTransactions';
+import BorrowerPayments from './pages/BorrowerPayments';
+import TanningTransactions from './pages/TanningTransactions';
+import TanningPayments from './pages/TanningPayments';
 
 const DashboardLayout = ({ user, onLogout }) => {
   const [currentTab, setCurrentTab] = useState('seller_dashboard');
