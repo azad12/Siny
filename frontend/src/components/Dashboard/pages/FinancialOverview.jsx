@@ -1,0 +1,176 @@
+import React from 'react';
+import { TrendingUp, TrendingDown, DollarSign, Wallet, CreditCard, Receipt, AlertTriangle, PieChart } from 'lucide-react';
+import ValueBox from '../ValueBox';
+import { calculateFinancialOverview } from '../../../mockData';
+
+const FinancialOverview = () => {
+  const overview = calculateFinancialOverview();
+
+  return (
+    <div className="space-y-8">
+      {/* Cash in Hand Section */}
+      <div>
+        <h4 className="text-xl font-semibold text-slate-800 mb-4 pb-2 border-b-2 border-blue-500">
+          Cash in Hand
+        </h4>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <ValueBox
+            title="Total Buyer Revenue"
+            value={overview.buyerRevenue}
+            icon={TrendingUp}
+            color="green"
+            isAmount={true}
+          />
+          <ValueBox
+            title="Total Investment"
+            value={0}
+            icon={DollarSign}
+            color="blue"
+            isAmount={true}
+          />
+          <ValueBox
+            title="Total Lender Remaining"
+            value={overview.lenderRemaining}
+            icon={Wallet}
+            color="purple"
+            isAmount={true}
+          />
+          <ValueBox
+            title="Total Seller Payments"
+            value={overview.sellerPayments}
+            icon={CreditCard}
+            color="teal"
+            isAmount={true}
+          />
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-4">
+          <ValueBox
+            title="Total Expenses"
+            value={overview.expenses}
+            icon={Receipt}
+            color="orange"
+            isAmount={true}
+          />
+          <ValueBox
+            title="Total Borrower Remaining"
+            value={0}
+            icon={AlertTriangle}
+            color="red"
+            isAmount={true}
+          />
+          <ValueBox
+            title="Total Tanner Payments"
+            value={0}
+            icon={Receipt}
+            color="yellow"
+            isAmount={true}
+          />
+          <ValueBox
+            title="Remaining Cash"
+            value={overview.remainingCash}
+            icon={PieChart}
+            color="green"
+            isAmount={true}
+          />
+        </div>
+      </div>
+
+      {/* Outstanding on Paper Section */}
+      <div>
+        <h4 className="text-xl font-semibold text-slate-800 mb-4 pb-2 border-b-2 border-green-500">
+          Outstanding on Paper
+        </h4>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <ValueBox
+            title="Remaining Buyer Payment"
+            value={overview.buyerRemaining}
+            icon={TrendingDown}
+            color="red"
+            isAmount={true}
+          />
+          <ValueBox
+            title="Total Borrower Remaining"
+            value={0}
+            icon={AlertTriangle}
+            color="orange"
+            isAmount={true}
+          />
+          <ValueBox
+            title="Remaining Cash on Paper"
+            value={overview.buyerRemaining}
+            icon={PieChart}
+            color="blue"
+            isAmount={true}
+          />
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
+          <ValueBox
+            title="Remaining Seller Payment"
+            value={overview.sellerRemaining}
+            icon={CreditCard}
+            color="yellow"
+            isAmount={true}
+          />
+          <ValueBox
+            title="Total Lender Remaining"
+            value={overview.lenderRemaining}
+            icon={Wallet}
+            color="purple"
+            isAmount={true}
+          />
+          <ValueBox
+            title="Total Tanner Remaining"
+            value={0}
+            icon={Receipt}
+            color="teal"
+            isAmount={true}
+          />
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
+          <ValueBox
+            title="Open Expenses"
+            value={overview.openExpenses}
+            icon={AlertTriangle}
+            color="red"
+            isAmount={true}
+          />
+          <ValueBox
+            title="Unsold Leather on Paper"
+            value={0}
+            icon={Receipt}
+            color="orange"
+            isAmount={true}
+          />
+          <ValueBox
+            title="Net Outstanding Amount"
+            value={overview.netOutstanding}
+            icon={PieChart}
+            color="blue"
+            isAmount={true}
+          />
+        </div>
+      </div>
+
+      {/* Summary Section */}
+      <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-6">
+        <h4 className="text-lg font-semibold text-slate-800 mb-4">Financial Summary</h4>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="space-y-2">
+            <p className="text-sm text-slate-600">Total Cash Available</p>
+            <p className="text-2xl font-bold text-green-600">
+              {overview.remainingCash >= 0 ? '+' : ''}{overview.remainingCash.toLocaleString('en-IN', { style: 'currency', currency: 'INR' })}
+            </p>
+          </div>
+          <div className="space-y-2">
+            <p className="text-sm text-slate-600">Net Outstanding</p>
+            <p className={`text-2xl font-bold ${overview.netOutstanding >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+              {overview.netOutstanding >= 0 ? '+' : ''}{overview.netOutstanding.toLocaleString('en-IN', { style: 'currency', currency: 'INR' })}
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default FinancialOverview;

@@ -1,0 +1,145 @@
+import React from 'react';
+import { ShoppingCart, CreditCard, AlertCircle, Info } from 'lucide-react';
+import ValueBox from '../ValueBox';
+import { calculateBuyerSummary, mockBuyerTransactions, mockBuyerPayments, formatIndian } from '../../../mockData';
+
+const BuyerDashboard = () => {
+  const summary = calculateBuyerSummary();
+  
+  // Create breakdown data by combining transactions and payments
+  const buyerBreakdown = mockBuyerTransactions.reduce((acc, transaction) => {
+    const buyerId = transaction.buyerId;
+    const buyerName = `${transaction.firstName} ${transaction.lastName}`;
+    
+    if (!acc[buyerId]) {
+      acc[buyerId] = {
+        id: buyerId,
+        name: buyerName,
+        totalTransactions: 0,
+        totalPayments: 0,
+        remainingPayment: 0,
+        lastTransaction: null
+      };
+    }
+    
+    acc[buyerId].totalTransactions += transaction.price;
+    acc[buyerId].lastTransaction = transaction.saleDate;
+    
+    return acc;
+  }, {});
+  
+  // Add payments to breakdown
+  mockBuyerPayments.forEach(payment => {
+    const buyerId = payment.buyerId;
+    if (buyerBreakdown[buyerId]) {
+      buyerBreakdown[buyerId].totalPayments += payment.paymentMade;
+    }
+  });
+  
+  // Calculate remaining payments
+  Object.values(buyerBreakdown).forEach(buyer => {
+    buyer.remainingPayment = buyer.totalTransactions - buyer.totalPayments;
+  });
+  
+  const breakdownArray = Object.values(buyerBreakdown);
+
+  return (
+    <div className="space-y-6">
+      {/* Summary Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <ValueBox
+          title="Total Transactions"
+          value={summary.totalTransactions}
+          icon={ShoppingCart}
+          color="blue"
+          isAmount={true}
+        />
+        <ValueBox
+          title="Total Payments"
+          value={summary.totalPayments}
+          icon={CreditCard}
+          color="green"
+          isAmount={true}
+        />
+        <ValueBox
+          title="Remaining Payment"
+          value={summary.remainingPayment}
+          icon={AlertCircle}
+          color="yellow"
+          isAmount={true}
+        />
+      </div>
+
+      {/* Tip Banner */}
+      <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded-r-md">
+        <div className="flex items-center">
+          <Info className="w-6 h-6 text-yellow-600 mr-3" />
+          <span className="text-yellow-800 font-semibold text-lg">
+            Tip: Double-click any row below to open the detailed statement.
+          </span>
+        </div>
+      </div>
+
+      {/* Buyer Breakdown Table */}
+      <div className="bg-white rounded-lg shadow-sm border border-slate-200">
+        <div className="px-6 py-4 border-b border-slate-200">
+          <h3 className="text-lg font-semibold text-slate-900">Buyer Breakdown</h3>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="min-w-full divide-y divide-slate-200">
+            <thead className="bg-slate-50">
+              <tr>
+                <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
+                  Buyer Name
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
+                  Total Transactions
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
+                  Total Payments
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
+                  Remaining Payment
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
+                  Last Transaction
+                </th>
+              </tr>
+            </thead>
+            <tbody className="bg-white divide-y divide-slate-200">
+              {breakdownArray.map((buyer, index) => (
+                <tr
+                  key={buyer.id}
+                  className="hover:bg-slate-50 cursor-pointer transition-colors"
+                  onDoubleClick={() => {
+                    alert(`Opening detailed statement for ${buyer.name}`);
+                  }}
+                >
+                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-slate-900">
+                    {buyer.name}
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-600">
+                    {formatIndian(buyer.totalTransactions)}
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-600">
+                    {formatIndian(buyer.totalPayments)}
+                  </td>
+                  <td className={`px-6 py-4 whitespace-nowrap text-sm font-medium ${
+                    buyer.remainingPayment > 0 ? 'text-red-600' : 'text-green-600'
+                  }`}>
+                    {formatIndian(buyer.remainingPayment)}
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-600">
+                    {buyer.lastTransaction ? new Date(buyer.lastTransaction).toLocaleDateString('en-IN') : 'N/A'}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default BuyerDashboard;
