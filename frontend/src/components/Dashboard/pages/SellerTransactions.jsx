@@ -9,7 +9,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '../../ui/popover';
 import { CalendarIcon, Info } from 'lucide-react';
 import { mockSellerTransactions, leatherSources, formatIndian, generateLogId } from '../../../mockData';
 import { format } from 'date-fns';
-import EditSellerTransactionModal from '../modals/EditSellerTransactionModal';
+// import EditSellerTransactionModal from '../modals/EditSellerTransactionModal';
 
 const SellerTransactions = () => {
   const [formData, setFormData] = useState({
