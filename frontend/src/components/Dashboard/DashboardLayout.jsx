@@ -116,7 +116,14 @@ const DashboardLayout = ({ user, onLogout }) => {
       'open_expenses': 'Open Expenses',
       'register': 'Register Users',
       'expenses_analytics': 'Expenses Analytics',
-      'purchase_analytics': 'Seller Purchase Analytics'
+      'purchase_analytics': 'Seller Purchase Analytics',
+      'lender_transactions': 'Money Lent',
+      'lender_payments': 'Lender Payments',
+      'investment_transactions': 'Investment Transactions',
+      'borrower_transactions': 'Money Borrowed',
+      'borrower_payments': 'Borrower Payments',
+      'tanning_transactions': 'Tanning Transactions',
+      'tanning_payments': 'Tanning Payments'
     };
     return titles[currentTab] || 'Dashboard';
   };
