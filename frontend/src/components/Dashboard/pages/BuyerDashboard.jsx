@@ -6,6 +6,8 @@ import BuyerDetailedStatement from '../modals/BuyerDetailedStatement';
 
 const BuyerDashboard = () => {
   const summary = calculateBuyerSummary();
+  const [selectedBuyer, setSelectedBuyer] = useState(null);
+  const [isStatementModalOpen, setIsStatementModalOpen] = useState(false);
   
   // Create breakdown data by combining transactions and payments
   const buyerBreakdown = mockBuyerTransactions.reduce((acc, transaction) => {
