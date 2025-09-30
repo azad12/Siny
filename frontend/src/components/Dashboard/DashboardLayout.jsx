@@ -135,7 +135,11 @@ const DashboardLayout = ({ user, onLogout }) => {
       'borrower_transactions': 'Money Borrowed',
       'borrower_payments': 'Borrower Payments',
       'tanning_transactions': 'Tanning Transactions',
-      'tanning_payments': 'Tanning Payments'
+      'tanning_payments': 'Tanning Payments',
+      'buyer_purchase_analytics': 'Buyer Purchase Analytics',
+      'buyer_payment_tracking': 'Buyer Payment Tracking',
+      'seller_payment_tracking': 'Seller Payment Tracking',
+      'monthly_analytics': 'Monthly Analytics'
     };
     return titles[currentTab] || 'Dashboard';
   };
