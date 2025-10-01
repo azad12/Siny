@@ -273,12 +273,14 @@ const BuyerPayment = () => {
             <table className="min-w-full divide-y divide-slate-200">
               <thead className="bg-slate-50">
                 <tr>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Log ID</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Buyer</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Payment Made</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Payment Date</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Logged By</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Logged On</th>
+                  <th className="px-3 py-3 text-left text-xs font-medium text-slate-500 uppercase">Log ID</th>
+                  <th className="px-3 py-3 text-left text-xs font-medium text-slate-500 uppercase">Buyer</th>
+                  <th className="px-3 py-3 text-left text-xs font-medium text-slate-500 uppercase">Phone & Address</th>
+                  <th className="px-3 py-3 text-left text-xs font-medium text-slate-500 uppercase">Payment Made</th>
+                  <th className="px-3 py-3 text-left text-xs font-medium text-slate-500 uppercase">Payment Date</th>
+                  <th className="px-3 py-3 text-left text-xs font-medium text-slate-500 uppercase">Logged By</th>
+                  <th className="px-3 py-3 text-left text-xs font-medium text-slate-500 uppercase">Logged On</th>
+                  <th className="px-3 py-3 text-left text-xs font-medium text-slate-500 uppercase">Edit Reason</th>
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-slate-200">
