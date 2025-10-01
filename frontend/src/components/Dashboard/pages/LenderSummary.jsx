@@ -11,8 +11,12 @@ const LenderSummary = () => {
     totalRemaining: 0
   });
   const [lenderBreakdown, setLenderBreakdown] = useState([]);
+  const [transactions, setTransactions] = useState([]);
+  const [payments, setPayments] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [selectedLender, setSelectedLender] = useState(null);
+  const [isStatementModalOpen, setIsStatementModalOpen] = useState(false);
 
   useEffect(() => {
     const fetchLenderData = async () => {
