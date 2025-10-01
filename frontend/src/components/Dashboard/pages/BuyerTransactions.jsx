@@ -70,6 +70,29 @@ const BuyerTransactions = () => {
     }));
   };
 
+  // Handle buyer selection and auto-populate phone & address
+  const handleBuyerSelection = (buyerId) => {
+    const selectedBuyer = registeredBuyers.find(buyer => buyer.id === buyerId);
+    
+    if (selectedBuyer) {
+      setFormData(prev => ({
+        ...prev,
+        buyerId: buyerId,
+        buyerName: `${selectedBuyer.firstName} ${selectedBuyer.lastName}`,
+        buyerPhone: selectedBuyer.phone,
+        buyerAddress: selectedBuyer.address
+      }));
+    } else {
+      setFormData(prev => ({
+        ...prev,
+        buyerId: '',
+        buyerName: '',
+        buyerPhone: '',
+        buyerAddress: ''
+      }));
+    }
+  };
+
   const validateCategories = () => {
     if (formData.leatherType === 'Raw') {
       const totalCategories = (parseFloat(formData.categoryA) || 0) + (parseFloat(formData.categoryK) || 0);
