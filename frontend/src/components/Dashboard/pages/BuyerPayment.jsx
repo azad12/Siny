@@ -9,6 +9,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '../../ui/popover';
 import { CalendarIcon, Info, AlertCircle } from 'lucide-react';
 import { formatIndian, buyerAPI, userAPI } from '../../../services/api';
 import { format } from 'date-fns';
+import EditBuyerPaymentModal from '../modals/EditBuyerPaymentModal';
 
 const BuyerPayment = () => {
   const [formData, setFormData] = useState({
