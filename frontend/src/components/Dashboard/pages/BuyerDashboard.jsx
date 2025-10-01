@@ -46,13 +46,14 @@ const BuyerDashboard = () => {
         });
 
         // Create breakdown data by combining transactions and payments
+        // Group by buyerName to handle data inconsistencies with buyerId
         const breakdown = transactionsData.reduce((acc, transaction) => {
-          const buyerId = transaction.buyerId;
           const buyerName = transaction.buyerName;
+          const buyerId = transaction.buyerId;
           
-          if (!acc[buyerId]) {
-            acc[buyerId] = {
-              id: buyerId,
+          if (!acc[buyerName]) {
+            acc[buyerName] = {
+              id: buyerId, // Use first buyerId encountered for this buyer
               name: buyerName,
               totalTransactions: 0,
               totalPayments: 0,
@@ -62,8 +63,8 @@ const BuyerDashboard = () => {
             };
           }
           
-          acc[buyerId].totalTransactions += transaction.price;
-          acc[buyerId].transactionDates.push(new Date(transaction.saleDate));
+          acc[buyerName].totalTransactions += transaction.price;
+          acc[buyerName].transactionDates.push(new Date(transaction.saleDate));
           
           return acc;
         }, {});
@@ -76,15 +77,15 @@ const BuyerDashboard = () => {
           delete buyer.transactionDates; // Clean up temporary field
         });
         
-        // Add payments to breakdown
+        // Add payments to breakdown (group by buyerName)
         paymentsData.forEach(payment => {
-          const buyerId = payment.buyerId;
-          if (breakdown[buyerId]) {
-            breakdown[buyerId].totalPayments += payment.paymentMade;
+          const buyerName = payment.buyerName;
+          if (breakdown[buyerName]) {
+            breakdown[buyerName].totalPayments += payment.paymentMade;
           } else {
             // Create entry for buyers who only have payments (no transactions)
-            breakdown[buyerId] = {
-              id: buyerId,
+            breakdown[buyerName] = {
+              id: payment.buyerId,
               name: payment.buyerName,
               totalTransactions: 0,
               totalPayments: payment.paymentMade,
