@@ -106,7 +106,7 @@ const LenderSummary = () => {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <ValueBox
           title="Total Amount Lent"
-          value={summary.totalLent}
+          value={summary.totalAmountLent}
           icon={DollarSign}
           color="blue"
           isAmount={true}
@@ -120,7 +120,7 @@ const LenderSummary = () => {
         />
         <ValueBox
           title="Total Remaining"
-          value={summary.remaining}
+          value={summary.totalRemaining}
           icon={AlertCircle}
           color="red"
           isAmount={true}
