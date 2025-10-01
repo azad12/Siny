@@ -142,9 +142,9 @@ async def create_seller_payment(payment_data: SellerPaymentCreate) -> SellerPaym
 
 @router.put("/payments/{payment_id}", response_model=SellerPayment)
 async def update_seller_payment(payment_id: str, payment_update: SellerPaymentCreate) -> SellerPayment:
-    """Update a seller payment"""
-    # Check if payment exists
-    existing_payment = await seller_payments_collection.find_one({"id": payment_id})
+    """Update a seller payment by logId"""
+    # Check if payment exists using logId
+    existing_payment = await seller_payments_collection.find_one({"logId": payment_id})
     if not existing_payment:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -156,9 +156,9 @@ async def update_seller_payment(payment_id: str, payment_update: SellerPaymentCr
     update_data["updatedOn"] = datetime.utcnow()
     prepared_data = prepare_for_mongo(update_data)
     
-    # Update payment
+    # Update payment using logId
     result = await seller_payments_collection.update_one(
-        {"id": payment_id},
+        {"logId": payment_id},
         {"$set": prepared_data}
     )
     
@@ -169,7 +169,7 @@ async def update_seller_payment(payment_id: str, payment_update: SellerPaymentCr
         )
     
     # Return updated payment
-    updated_data = await seller_payments_collection.find_one({"id": payment_id})
+    updated_data = await seller_payments_collection.find_one({"logId": payment_id})
     updated_payment = parse_from_mongo(updated_data)
     return SellerPayment(**updated_payment)
 
