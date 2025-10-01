@@ -169,7 +169,7 @@ const MonthlyAnalytics = () => {
         expenseCount: expensesMonth.length
       }
     };
-  }, [selectedYear, selectedMonth]);
+  }, [selectedYear, selectedMonth, allTransactions, allPayments, isLoading, error]);
 
   const selectedMonthName = availableMonths.find(m => m.value === selectedMonth)?.label || '';
 
