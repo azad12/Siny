@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Building2, CreditCard, AlertCircle, Info } from 'lucide-react';
 import ValueBox from '../ValueBox';
-import { calculateSellerSummary, mockSellerTransactions, mockSellerPayments, formatIndian } from '../../../mockData';
+import { formatIndian } from '../../../services/api';
+import { sellerAPI } from '../../../services/api';
 import SellerDetailedStatement from '../modals/SellerDetailedStatement';
 
 const SellerDashboard = () => {
