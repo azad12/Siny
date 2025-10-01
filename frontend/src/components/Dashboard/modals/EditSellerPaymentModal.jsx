@@ -77,6 +77,7 @@ const EditSellerPaymentModal = ({ payment, isOpen, onClose, onSave }) => {
       setIsLoading(true);
 
       const updatedPayment = {
+        logId: payment.logId, // Include logId for API call
         sellerId: payment.sellerId,
         sellerName: payment.sellerName,
         paymentMade: parseFloat(formData.paymentAmount),
