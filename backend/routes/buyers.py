@@ -120,8 +120,8 @@ async def create_buyer_payment(payment_data: BuyerPaymentCreate) -> BuyerPayment
 
 @router.put("/payments/{payment_id}", response_model=BuyerPayment)
 async def update_buyer_payment(payment_id: str, payment_update: BuyerPaymentCreate) -> BuyerPayment:
-    """Update a buyer payment"""
-    existing_payment = await buyer_payments_collection.find_one({"id": payment_id})
+    """Update a buyer payment by logId"""
+    existing_payment = await buyer_payments_collection.find_one({"logId": payment_id})
     if not existing_payment:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -133,7 +133,7 @@ async def update_buyer_payment(payment_id: str, payment_update: BuyerPaymentCrea
     prepared_data = prepare_for_mongo(update_data)
     
     result = await buyer_payments_collection.update_one(
-        {"id": payment_id},
+        {"logId": payment_id},
         {"$set": prepared_data}
     )
     
@@ -143,7 +143,7 @@ async def update_buyer_payment(payment_id: str, payment_update: BuyerPaymentCrea
             detail="Failed to update payment"
         )
     
-    updated_data = await buyer_payments_collection.find_one({"id": payment_id})
+    updated_data = await buyer_payments_collection.find_one({"logId": payment_id})
     updated_payment = parse_from_mongo(updated_data)
     return BuyerPayment(**updated_payment)
 
