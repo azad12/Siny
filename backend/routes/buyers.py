@@ -49,8 +49,8 @@ async def create_buyer_transaction(transaction_data: BuyerTransactionCreate) -> 
 
 @router.put("/transactions/{transaction_id}", response_model=BuyerTransaction)
 async def update_buyer_transaction(transaction_id: str, transaction_update: BuyerTransactionCreate) -> BuyerTransaction:
-    """Update a buyer transaction"""
-    existing_transaction = await buyer_transactions_collection.find_one({"id": transaction_id})
+    """Update a buyer transaction by logId"""
+    existing_transaction = await buyer_transactions_collection.find_one({"logId": transaction_id})
     if not existing_transaction:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -62,7 +62,7 @@ async def update_buyer_transaction(transaction_id: str, transaction_update: Buye
     prepared_data = prepare_for_mongo(update_data)
     
     result = await buyer_transactions_collection.update_one(
-        {"id": transaction_id},
+        {"logId": transaction_id},
         {"$set": prepared_data}
     )
     
@@ -72,7 +72,7 @@ async def update_buyer_transaction(transaction_id: str, transaction_update: Buye
             detail="Failed to update transaction"
         )
     
-    updated_data = await buyer_transactions_collection.find_one({"id": transaction_id})
+    updated_data = await buyer_transactions_collection.find_one({"logId": transaction_id})
     updated_transaction = parse_from_mongo(updated_data)
     return BuyerTransaction(**updated_transaction)
 
