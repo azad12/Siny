@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { TrendingUp, TrendingDown, DollarSign, Wallet, CreditCard, Receipt, AlertTriangle, PieChart } from 'lucide-react';
 import ValueBox from '../ValueBox';
-import { calculateFinancialOverview } from '../../../mockData';
+import { sellerAPI, buyerAPI } from '../../../services/api';
 
 const FinancialOverview = () => {
   const overview = calculateFinancialOverview();
