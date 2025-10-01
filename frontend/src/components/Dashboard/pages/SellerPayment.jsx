@@ -170,6 +170,8 @@ const SellerPayment = () => {
 
       // Update payment in backend via API (use editingPayment.logId since modal might not include it)
       const paymentId = updatedPayment.logId || editingPayment.logId;
+      console.log('SellerPayment: handleSaveEdit called', { paymentId, updatedPayment, editingPayment });
+      
       const savedPayment = await sellerAPI.updatePayment(paymentId, updatedPayment);
       
       // Update local state with the response from backend
