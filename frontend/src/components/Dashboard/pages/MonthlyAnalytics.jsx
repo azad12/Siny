@@ -10,6 +10,54 @@ import ValueBox from '../ValueBox';
 const MonthlyAnalytics = () => {
   const [selectedYear, setSelectedYear] = useState('2025');
   const [selectedMonth, setSelectedMonth] = useState('01');
+  const [allTransactions, setAllTransactions] = useState([]);
+  const [allPayments, setAllPayments] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  // Fetch data on component mount
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setIsLoading(true);
+        setError(null);
+
+        const [
+          sellerTransactions,
+          sellerPayments,
+          buyerTransactions,
+          buyerPayments
+        ] = await Promise.all([
+          sellerAPI.getTransactions(),
+          sellerAPI.getPayments(),
+          buyerAPI.getTransactions(),
+          buyerAPI.getPayments()
+        ]);
+
+        // Combine all transactions and payments with source info
+        const combinedTransactions = [
+          ...sellerTransactions.map(t => ({ ...t, source: 'seller' })),
+          ...buyerTransactions.map(t => ({ ...t, source: 'buyer', saleDate: t.saleDate }))
+        ];
+
+        const combinedPayments = [
+          ...sellerPayments.map(p => ({ ...p, source: 'seller' })),
+          ...buyerPayments.map(p => ({ ...p, source: 'buyer' }))
+        ];
+
+        setAllTransactions(combinedTransactions);
+        setAllPayments(combinedPayments);
+
+      } catch (error) {
+        console.error('Error fetching monthly analytics data:', error);
+        setError('Failed to load analytics data.');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
 
   // Generate available years and months
   const availableYears = ['2024', '2025'];
