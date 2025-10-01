@@ -78,27 +78,38 @@ const MonthlyAnalytics = () => {
 
   // Calculate monthly analytics
   const monthlyData = useMemo(() => {
+    if (isLoading || error) {
+      return {
+        totalRevenue: 0,
+        totalExpenses: 0,
+        netProfit: 0,
+        sellerTransactions: 0,
+        sellerPayments: 0,
+        buyerTransactions: 0,
+        buyerPayments: 0,
+        expenses: 0,
+        openExpenses: 0
+      };
+    }
+
     const targetMonth = `${selectedYear}-${selectedMonth}`;
     
-    // Filter transactions for selected month
-    const sellerTransactionsMonth = mockSellerTransactions.filter(t => 
-      t.purchaseDate.startsWith(targetMonth)
+    // Filter transactions for selected month from real API data
+    const sellerTransactionsMonth = allTransactions.filter(t => 
+      t.source === 'seller' && t.purchaseDate && t.purchaseDate.startsWith(targetMonth)
     );
-    const sellerPaymentsMonth = mockSellerPayments.filter(p => 
-      p.date.startsWith(targetMonth)
+    const sellerPaymentsMonth = allPayments.filter(p => 
+      p.source === 'seller' && p.date && p.date.startsWith(targetMonth)
     );
-    const buyerTransactionsMonth = mockBuyerTransactions.filter(t => 
-      t.saleDate.startsWith(targetMonth)
+    const buyerTransactionsMonth = allTransactions.filter(t => 
+      t.source === 'buyer' && t.saleDate && t.saleDate.startsWith(targetMonth)
     );
-    const buyerPaymentsMonth = mockBuyerPayments.filter(p => 
-      p.date.startsWith(targetMonth)
+    const buyerPaymentsMonth = allPayments.filter(p => 
+      p.source === 'buyer' && p.date && p.date.startsWith(targetMonth)
     );
-    const expensesMonth = mockExpenses.filter(e => 
-      e.date.startsWith(targetMonth)
-    );
-    const openExpensesMonth = mockOpenExpenses.filter(e => 
-      e.date.startsWith(targetMonth)
-    );
+    // Note: Expenses will be added when expense API is integrated
+    const expensesMonth = [];
+    const openExpensesMonth = [];
 
     // Calculate totals
     const sellerPurchaseTotal = sellerTransactionsMonth.reduce((sum, t) => sum + t.price, 0);
