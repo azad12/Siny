@@ -201,9 +201,7 @@ const LenderSummary = () => {
                 <tr
                   key={lender.id}
                   className="hover:bg-slate-50 cursor-pointer transition-colors"
-                  onDoubleClick={() => {
-                    alert(`Opening detailed statement for ${lender.name}`);
-                  }}
+                  onDoubleClick={() => handleLenderDoubleClick(lender)}
                 >
                   <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-slate-900">
                     {lender.name}
