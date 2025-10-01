@@ -500,6 +500,10 @@ const RegisterUsers = () => {
                       <td className="px-4 py-4 text-sm text-slate-600">{user.email}</td>
                       <td className="px-4 py-4 text-sm text-slate-600 max-w-xs truncate">
                         {user.address}
+                      </td>
+                    </tr>
+                  ))
+                )
                     </td>
                   </tr>
                 ))}
