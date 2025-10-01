@@ -104,46 +104,55 @@ const SellerPayment = () => {
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     
     // Validation
-    if (!formData.sellerName || !formData.paymentAmount || !formData.paymentDate) {
+    if (!formData.sellerId || !formData.paymentAmount || !formData.paymentDate) {
       setStatus('❌ Please fill all required fields');
       return;
     }
 
-    if (parseFloat(formData.paymentAmount) <= 0) {
-      setStatus('❌ Payment amount must be greater than zero');
-      return;
+    try {
+      setIsLoading(true);
+      setStatus('');
+
+      // Create payment data for API
+      const paymentData = {
+        sellerId: formData.sellerId,
+        sellerName: formData.sellerName,
+        paymentMade: parseFloat(formData.paymentAmount) || 0,
+        date: format(formData.paymentDate, 'yyyy-MM-dd'),
+        leatherType: formData.leatherType,
+        assocMonth: formData.assocMonth ? format(new Date(formData.assocMonth), 'yyyy-MM-dd') : null,
+        loggedBy: 'Current User'
+      };
+
+      // Create payment via API
+      const newPayment = await sellerAPI.createPayment(paymentData);
+      
+      // Add to local state
+      setPayments([newPayment, ...payments]);
+      setStatus('✅ Seller payment logged successfully');
+      
+      // Reset form
+      setFormData({
+        sellerId: '',
+        sellerName: '',
+        sellerPhone: '',
+        sellerAddress: '',
+        paymentAmount: '',
+        paymentDate: null,
+        assocMonth: '',
+        leatherType: 'Raw'
+      });
+
+    } catch (error) {
+      console.error('Error creating payment:', error);
+      setStatus('❌ Failed to create payment. Please try again.');
+    } finally {
+      setIsLoading(false);
     }
-
-    // Create new payment
-    const newPayment = {
-      logId: generateLogId('SP'),
-      sellerId: `S${Date.now()}`,
-      firstName: formData.sellerName.split(' ')[0] || '',
-      lastName: formData.sellerName.split(' ')[1] || '',
-      paymentMade: parseFloat(formData.paymentAmount),
-      date: format(formData.paymentDate, 'yyyy-MM-dd'),
-      leatherType: formData.leatherType,
-      assocMonth: formData.assocMonth,
-      loggedBy: 'Current User',
-      loggedOn: new Date().toISOString()
-    };
-
-    setPayments([newPayment, ...payments]);
-    setStatus('✅ Seller payment logged successfully');
-    
-    // Reset form
-    setFormData({
-      sellerName: '',
-      sellerPhone: '',
-      paymentAmount: '',
-      paymentDate: null,
-      assocMonth: '',
-      leatherType: 'Raw'
-    });
   };
 
   return (
