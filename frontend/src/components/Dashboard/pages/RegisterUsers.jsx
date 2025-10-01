@@ -185,12 +185,28 @@ const RegisterUsers = () => {
     setIsEditModalOpen(true);
   };
 
-  const handleSaveEdit = (updatedUser) => {
-    setUsers(prev => prev.map(u => 
-      u.id === updatedUser.id ? updatedUser : u
-    ));
-    setStatus('✅ User updated successfully');
-    setEditingUser(null);
+  const handleSaveEdit = async (updatedUser) => {
+    try {
+      setIsLoading(true);
+      
+      // Update via API
+      const updated = await userAPI.updateUser(updatedUser.id, updatedUser);
+      
+      // Update local state
+      setUsers(prev => prev.map(u => 
+        u.id === updatedUser.id ? updated : u
+      ));
+      
+      setStatus('✅ User updated successfully');
+      setEditingUser(null);
+      setIsEditModalOpen(false);
+      
+    } catch (error) {
+      console.error('Error updating user:', error);
+      setStatus('❌ Failed to update user. Please try again.');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const availableDistricts = formData.state ? indianStates[formData.state] || [] : [];
