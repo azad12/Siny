@@ -267,11 +267,11 @@
 
 ## test_plan:
   current_focus:
-    - "SellerPayment Data Persistence Fix"
+    - "SellerPayment Table Column Enhancement"
   stuck_tasks:
     - "SellerPayment Data Persistence Fix"
   test_all: false
-  test_priority: "stuck_first"
+  test_priority: "high_first"
 
   - task: "SellerPayment Dropdown Implementation"
     implemented: true
