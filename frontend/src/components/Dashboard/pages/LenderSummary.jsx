@@ -210,7 +210,8 @@ const LenderSummary = () => {
                     {lender.lastTransaction ? new Date(lender.lastTransaction).toLocaleDateString('en-IN') : 'N/A'}
                   </td>
                 </tr>
-              ))}
+                ))
+              )}
             </tbody>
           </table>
         </div>
