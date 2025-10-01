@@ -79,6 +79,29 @@ const SellerTransactions = () => {
     }));
   };
 
+  // Handle seller selection and auto-populate phone & address
+  const handleSellerSelection = (sellerId) => {
+    const selectedSeller = registeredSellers.find(seller => seller.id === sellerId);
+    
+    if (selectedSeller) {
+      setFormData(prev => ({
+        ...prev,
+        sellerId: sellerId,
+        sellerName: `${selectedSeller.firstName} ${selectedSeller.lastName}`,
+        sellerPhone: selectedSeller.phone,
+        sellerAddress: selectedSeller.address
+      }));
+    } else {
+      setFormData(prev => ({
+        ...prev,
+        sellerId: '',
+        sellerName: '',
+        sellerPhone: '',
+        sellerAddress: ''
+      }));
+    }
+  };
+
   const validateCategories = () => {
     if (formData.leatherType === 'Raw') {
       const totalCategories = (parseFloat(formData.categoryA) || 0) + (parseFloat(formData.categoryK) || 0);
