@@ -83,6 +83,8 @@ const DashboardLayout = ({ user }) => {
         return <OpenExpenses />;
       case 'register':
         return <RegisterUsers />;
+      case 'database_admin':
+        return <DatabaseAdmin />;
       case 'expenses_analytics':
         return <ExpensesAnalytics />;
       case 'purchase_analytics':
