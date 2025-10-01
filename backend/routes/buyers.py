@@ -78,8 +78,8 @@ async def update_buyer_transaction(transaction_id: str, transaction_update: Buye
 
 @router.delete("/transactions/{transaction_id}")
 async def delete_buyer_transaction(transaction_id: str):
-    """Delete a buyer transaction"""
-    result = await buyer_transactions_collection.delete_one({"id": transaction_id})
+    """Delete a buyer transaction by logId"""
+    result = await buyer_transactions_collection.delete_one({"logId": transaction_id})
     
     if result.deleted_count == 0:
         raise HTTPException(
