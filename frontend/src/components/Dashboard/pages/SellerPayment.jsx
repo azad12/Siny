@@ -378,21 +378,43 @@ const SellerPayment = () => {
                     className="hover:bg-slate-50 cursor-pointer"
                     onDoubleClick={() => handleEditPayment(payment)}
                   >
-                    <td className="px-4 py-4 text-sm text-slate-900">{payment.logId}</td>
-                    <td className="px-4 py-4 text-sm text-slate-900">
+                    <td className="px-3 py-4 text-sm text-slate-900 font-medium">{payment.logId}</td>
+                    <td className="px-3 py-4 text-sm text-slate-900">
                       {payment.sellerName}
                     </td>
-                    <td className="px-4 py-4 text-sm text-slate-600">
+                    <td className="px-3 py-4 text-sm text-slate-600 max-w-xs">
+                      <div className="truncate">
+                        {registeredSellers.find(s => s.id === payment.sellerId)?.phone || 'N/A'}
+                      </div>
+                      <div className="text-xs text-slate-400 truncate">
+                        {registeredSellers.find(s => s.id === payment.sellerId)?.address || 'N/A'}
+                      </div>
+                    </td>
+                    <td className="px-3 py-4 text-sm text-slate-600 font-medium">
                       {formatIndian(payment.paymentMade)}
                     </td>
-                    <td className="px-4 py-4 text-sm text-slate-600">
+                    <td className="px-3 py-4 text-sm text-slate-600">
                       {new Date(payment.date).toLocaleDateString('en-IN')}
                     </td>
-                    <td className="px-4 py-4 text-sm text-slate-600">{payment.leatherType}</td>
-                    <td className="px-4 py-4 text-sm text-slate-600">
+                    <td className="px-3 py-4 text-sm text-slate-600">{payment.leatherType}</td>
+                    <td className="px-3 py-4 text-sm text-slate-600">
                       {payment.assocMonth ? new Date(payment.assocMonth).toLocaleDateString('en-IN', { year: 'numeric', month: 'long' }) : 'N/A'}
                     </td>
-                    <td className="px-4 py-4 text-sm text-slate-600">{payment.loggedBy}</td>
+                    <td className="px-3 py-4 text-sm text-slate-600">{payment.loggedBy}</td>
+                    <td className="px-3 py-4 text-sm text-slate-600">
+                      {payment.loggedOn ? new Date(payment.loggedOn).toLocaleDateString('en-IN', {
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                      }) : 'N/A'}
+                    </td>
+                    <td className="px-3 py-4 text-sm text-slate-600 max-w-xs">
+                      <div className="truncate" title={payment.editReason}>
+                        {payment.editReason || 'N/A'}
+                      </div>
+                    </td>
                   </tr>
                 ))}
               </tbody>
