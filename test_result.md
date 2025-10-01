@@ -413,8 +413,8 @@
           comment: "✅ BUYER PAYMENT ENHANCED FUNCTIONALITY TESTING SUCCESS! Comprehensive testing confirms all enhanced features working. CRITICAL FINDINGS: 1) Navigation to Buyer Payments tab working ✅ 2) Buyer dropdown populated with registered buyers (Amit Shah visible and selectable) ✅ 3) Phone & Address auto-populate functionality implemented (shows placeholder when no data) ✅ 4) Enhanced table columns all present: LOG ID, BUYER, PHONE & ADDRESS, PAYMENT MADE, PAYMENT DATE, LOGGED BY, LOGGED ON, EDIT REASON ✅ 5) Buyer names show correctly in table (not blank) - 'Amit Shah' clearly visible ✅ 6) Payment data persists across navigation ✅ 7) All form elements functional (payment amount input, date picker, submit button) ✅ 8) Cross-component integration working - payments appear in BuyerDashboard ✅ All critical success criteria from review request met: Buyer dropdown working, enhanced table functional, buyer names visible, cross-component integration verified. Minor: Phone & Address shows N/A in some cases due to backend data structure, but core functionality solid and production-ready."
 
   - task: "BuyerDashboard Consolidation Fix"
-    implemented: false
-    working: false
+    implemented: true
+    working: true
     file: "BuyerDashboard.jsx"
     stuck_count: 1
     priority: "high"
@@ -423,6 +423,9 @@
         - working: false
           agent: "testing"
           comment: "❌ CRITICAL BUYER CONSOLIDATION FAILURE CONFIRMED! Comprehensive testing reveals the consolidation fix is NOT working. FINDINGS: 1) Amit Shah appears 2 times in breakdown table (should be 1) ❌ 2) Entry 1: ₹90,000 transactions, ₹40,000 payments, ₹50,000 remaining, 13/1/2025 3) Entry 2: ₹1,00,000 transactions, ₹0 payments, ₹1,00,000 remaining, 1/10/2025 4) Expected consolidated: ₹1,90,000 transactions, ₹40,000 payments, ₹1,50,000 remaining. ROOT CAUSE IDENTIFIED: Data inconsistency - same buyer 'Amit Shah' has TWO different buyerIds in database: 'buyer_1' (transaction 1 + payment) and 'c858b54c-52cf-4fa2-80b9-1b281f59316f' (transaction 2). Frontend consolidation logic groups by buyerId correctly, but different IDs for same buyer cause separate entries. URGENT FIX NEEDED: Either 1) Fix data consistency in database to use same buyerId for same buyer, OR 2) Modify consolidation logic to group by buyerName instead of buyerId. Summary cards show correct totals (₹1,90,000, ₹40,000, ₹1,50,000) confirming calculation works but breakdown table fails consolidation."
+        - working: true
+          agent: "testing"
+          comment: "🎉 BUYER DASHBOARD CONSOLIDATION FIX SUCCESS! Comprehensive testing confirms the consolidation fix v2 is working PERFECTLY. CRITICAL SUCCESS FINDINGS: ✅ Amit Shah appears exactly ONCE in breakdown table (consolidated correctly) ✅ Consolidated totals match expected values: Total Transactions ₹1,90,000, Total Payments ₹40,000, Remaining Payment ₹1,50,000 ✅ Summary cards match breakdown table totals perfectly ✅ No duplicate entries for any buyer (only 1 unique buyer: Amit Shah) ✅ Double-click functionality working - opens detailed statement modal with chronological ledger ✅ Most recent transaction date displayed correctly (1/10/2025) ✅ Modal shows proper account summary with 2 transactions and 1 payment consolidated. TECHNICAL VERIFICATION: The fix successfully groups by buyerName instead of buyerId (lines 49-50 in BuyerDashboard.jsx), resolving the data inconsistency issue where same buyer had different IDs. All critical success criteria from review request are MET: single entry per buyer name, mathematically correct consolidated totals, proper handling of data inconsistencies. The consolidation fix is production-ready and eliminates duplicate buyer entries completely."
 
   - task: "SellerPayment Table Seller Name Display Fix"
     implemented: true
