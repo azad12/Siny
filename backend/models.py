@@ -107,6 +107,7 @@ class SellerPayment(BaseModel):
     loggedBy: str
     loggedOn: datetime = Field(default_factory=datetime.utcnow)
     updatedOn: datetime = Field(default_factory=datetime.utcnow)
+    editReason: Optional[str] = None
 
 class SellerPaymentCreate(BaseModel):
     sellerId: str
