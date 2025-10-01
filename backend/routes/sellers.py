@@ -49,8 +49,8 @@ async def create_seller_transaction(transaction_data: SellerTransactionCreate) -
 
 @router.get("/transactions/{transaction_id}", response_model=SellerTransaction)
 async def get_seller_transaction(transaction_id: str) -> SellerTransaction:
-    """Get a specific seller transaction"""
-    transaction_data = await seller_transactions_collection.find_one({"id": transaction_id})
+    """Get a specific seller transaction by logId"""
+    transaction_data = await seller_transactions_collection.find_one({"logId": transaction_id})
     
     if not transaction_data:
         raise HTTPException(
