@@ -452,32 +452,54 @@ const RegisterUsers = () => {
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-slate-200">
-                {users.map((user) => (
-                  <tr
-                    key={user.id}
-                    className="hover:bg-slate-50 cursor-pointer"
-                    onDoubleClick={() => handleEditUser(user)}
-                  >
-                    <td className="px-4 py-4 text-sm text-slate-900">{user.id}</td>
-                    <td className="px-4 py-4 text-sm text-slate-900">{user.userId}</td>
-                    <td className="px-4 py-4 text-sm text-slate-900">
-                      {user.firstName} {user.lastName}
+                {isLoading ? (
+                  <tr>
+                    <td colSpan="7" className="px-4 py-8 text-center text-slate-500">
+                      <div className="animate-pulse">Loading users...</div>
                     </td>
-                    <td className="px-4 py-4 text-sm text-slate-600">
-                      <span className={`px-2 py-1 text-xs rounded-full ${
-                        user.role === 'Admin' ? 'bg-red-100 text-red-800' :
-                        user.role === 'Seller' ? 'bg-green-100 text-green-800' :
-                        user.role === 'Buyer' ? 'bg-blue-100 text-blue-800' :
-                        user.role === 'Lender' ? 'bg-purple-100 text-purple-800' :
-                        'bg-gray-100 text-gray-800'
-                      }`}>
-                        {user.role}
-                      </span>
+                  </tr>
+                ) : error ? (
+                  <tr>
+                    <td colSpan="7" className="px-4 py-8 text-center">
+                      <div className="flex items-center justify-center space-x-2 text-red-600">
+                        <AlertCircle className="w-5 h-5" />
+                        <span>{error}</span>
+                      </div>
                     </td>
-                    <td className="px-4 py-4 text-sm text-slate-600">{user.phone}</td>
-                    <td className="px-4 py-4 text-sm text-slate-600">{user.email}</td>
-                    <td className="px-4 py-4 text-sm text-slate-600 max-w-xs truncate">
-                      {user.address}
+                  </tr>
+                ) : users.length === 0 ? (
+                  <tr>
+                    <td colSpan="7" className="px-4 py-8 text-center text-slate-500">
+                      No registered users found. Register your first user above.
+                    </td>
+                  </tr>
+                ) : (
+                  users.map((user) => (
+                    <tr
+                      key={user.id}
+                      className="hover:bg-slate-50 cursor-pointer"
+                      onDoubleClick={() => handleEditUser(user)}
+                    >
+                      <td className="px-4 py-4 text-sm text-slate-900">{user.id}</td>
+                      <td className="px-4 py-4 text-sm text-slate-900">{user.userId}</td>
+                      <td className="px-4 py-4 text-sm text-slate-900">
+                        {user.firstName} {user.lastName}
+                      </td>
+                      <td className="px-4 py-4 text-sm text-slate-600">
+                        <span className={`px-2 py-1 text-xs rounded-full ${
+                          user.role === 'Admin' ? 'bg-red-100 text-red-800' :
+                          user.role === 'Seller' ? 'bg-green-100 text-green-800' :
+                          user.role === 'Buyer' ? 'bg-blue-100 text-blue-800' :
+                          user.role === 'Lender' ? 'bg-purple-100 text-purple-800' :
+                          'bg-gray-100 text-gray-800'
+                        }`}>
+                          {user.role}
+                        </span>
+                      </td>
+                      <td className="px-4 py-4 text-sm text-slate-600">{user.phone}</td>
+                      <td className="px-4 py-4 text-sm text-slate-600">{user.email}</td>
+                      <td className="px-4 py-4 text-sm text-slate-600 max-w-xs truncate">
+                        {user.address}
                     </td>
                   </tr>
                 ))}
