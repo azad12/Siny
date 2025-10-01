@@ -217,6 +217,8 @@ const BuyerDashboard = () => {
       <BuyerDetailedStatement
         buyer={selectedBuyer}
         isOpen={isStatementModalOpen}
+        transactions={transactions}
+        payments={payments}
         onClose={() => {
           setIsStatementModalOpen(false);
           setSelectedBuyer(null);
