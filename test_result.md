@@ -267,6 +267,7 @@
 
 ## test_plan:
   current_focus:
+    - "Seller Transaction Update Fix Testing"
     - "Comprehensive Double-Click Edit Functionality Testing"
   stuck_tasks:
     - "SellerPayment Data Persistence Fix"
