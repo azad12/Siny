@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button } from '../../ui/button';
 import { Input } from '../../ui/input';
 import { Label } from '../../ui/label';
@@ -6,8 +6,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '../../ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../ui/select';
 import { DateOfBirthPicker } from '../../ui/date-of-birth-picker';
 import { Textarea } from '../../ui/textarea';
-import { Info } from 'lucide-react';
-import { mockUsers, formatIndian, generateLogId } from '../../../mockData';
+import { Info, AlertCircle } from 'lucide-react';
+import { formatIndian, userAPI } from '../../../services/api';
 import { format } from 'date-fns';
 import EditUserModal from '../modals/EditUserModal';
 
