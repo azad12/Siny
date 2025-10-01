@@ -503,10 +503,7 @@ const RegisterUsers = () => {
                       </td>
                     </tr>
                   ))
-                )
-                    </td>
-                  </tr>
-                ))}
+                )}
               </tbody>
             </table>
           </div>
