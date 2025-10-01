@@ -267,7 +267,8 @@
 
 ## test_plan:
   current_focus:
-    - "BuyerTransactions Comprehensive Testing"
+    - "BuyerDashboard API Integration Testing"
+    - "BuyerPayment Enhanced Functionality Testing"
   stuck_tasks:
     - "SellerPayment Data Persistence Fix"
   test_all: false
