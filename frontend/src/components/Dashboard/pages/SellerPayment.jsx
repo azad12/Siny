@@ -377,7 +377,7 @@ const SellerPayment = () => {
                   >
                     <td className="px-4 py-4 text-sm text-slate-900">{payment.logId}</td>
                     <td className="px-4 py-4 text-sm text-slate-900">
-                      {payment.firstName} {payment.lastName}
+                      {payment.sellerName}
                     </td>
                     <td className="px-4 py-4 text-sm text-slate-600">
                       {formatIndian(payment.paymentMade)}
