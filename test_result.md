@@ -267,10 +267,22 @@
 
 ## test_plan:
   current_focus:
-    - "Frontend-Backend Integration"
+    - "SellerPayment Dropdown Implementation"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
+
+  - task: "SellerPayment Dropdown Implementation"
+    implemented: true
+    working: "NA"
+    file: "SellerPayment.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: "NA"
+          agent: "main"
+          comment: "Implemented seller dropdown feature in SellerPayment component. Replaced text input with Select dropdown populated from registered sellers API. Made Phone & Address field read-only and auto-populated. Backend integration already working. Need to test the UI changes and dropdown functionality."
 
   - task: "RegisterUsers Component Backend Integration"
     implemented: true
