@@ -170,11 +170,24 @@ const RegisterUsers = () => {
 
     } catch (error) {
       console.error('Error creating user:', error);
+      console.error('Full error response:', error.response);
+      console.error('User data being sent:', userData);
+      
+      let errorMessage = '❌ Failed to register user.';
+      
       if (error.response?.data?.detail) {
-        setStatus(`❌ ${error.response.data.detail}`);
+        errorMessage = `❌ ${error.response.data.detail}`;
+      } else if (error.response?.data?.message) {
+        errorMessage = `❌ ${error.response.data.message}`;
+      } else if (error.response?.status === 500) {
+        errorMessage = '❌ Server error - please check password length and required fields';
+      } else if (error.message) {
+        errorMessage = `❌ Error: ${error.message}`;
       } else {
-        setStatus('❌ Failed to register user. Please try again.');
+        errorMessage = '❌ Unknown error occurred. Please check console for details.';
       }
+      
+      setStatus(errorMessage);
     } finally {
       setIsLoading(false);
     }
