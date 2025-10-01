@@ -74,7 +74,7 @@ const LenderSummary = () => {
         });
 
         // Add payments to breakdown
-        payments.forEach(payment => {
+        paymentsData.forEach(payment => {
           const lenderName = payment.lenderName;
           if (breakdown[lenderName]) {
             breakdown[lenderName].totalPayments += payment.paymentMade;
