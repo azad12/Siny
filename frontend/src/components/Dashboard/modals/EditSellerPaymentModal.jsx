@@ -77,13 +77,14 @@ const EditSellerPaymentModal = ({ payment, isOpen, onClose, onSave }) => {
       setIsLoading(true);
 
       const updatedPayment = {
-        ...payment,
+        sellerId: payment.sellerId,
+        sellerName: payment.sellerName,
         paymentMade: parseFloat(formData.paymentAmount),
         date: format(formData.paymentDate, 'yyyy-MM-dd'),
-        assocMonth: formData.assocMonth ? format(new Date(formData.assocMonth), 'yyyy-MM-dd') : payment.assocMonth,
         leatherType: formData.leatherType,
-        editReason: formData.editReason,
-        updatedOn: new Date().toISOString()
+        assocMonth: formData.assocMonth ? format(new Date(formData.assocMonth), 'yyyy-MM-dd') : payment.assocMonth,
+        loggedBy: payment.loggedBy || 'Current User',
+        editReason: formData.editReason
       };
 
       await onSave(updatedPayment);
