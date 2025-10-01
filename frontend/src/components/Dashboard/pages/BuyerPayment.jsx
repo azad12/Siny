@@ -12,13 +12,47 @@ import { format } from 'date-fns';
 
 const BuyerPayment = () => {
   const [formData, setFormData] = useState({
+    buyerId: '',
     buyerName: '',
     buyerPhone: '',
+    buyerAddress: '',
     paymentAmount: '',
     paymentDate: null
   });
   const [status, setStatus] = useState('');
-  const [payments, setPayments] = useState(mockBuyerPayments);
+  const [payments, setPayments] = useState([]);
+  const [registeredBuyers, setRegisteredBuyers] = useState([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState(null);
+
+  // Fetch registered buyers and payments on component mount
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setIsLoading(true);
+        setError(null);
+
+        // Fetch all users to get registered buyers and existing payments
+        const [users, paymentsList] = await Promise.all([
+          userAPI.getAllUsers(),
+          buyerAPI.getPayments()
+        ]);
+
+        // Filter users to get only buyers
+        const buyers = users.filter(user => user.role === 'Buyer');
+        setRegisteredBuyers(buyers);
+        setPayments(paymentsList);
+
+      } catch (error) {
+        console.error('Error fetching data:', error);
+        setError('Failed to load data. Please try again.');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
 
   const handleInputChange = (field, value) => {
     setFormData(prev => ({
