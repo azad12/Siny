@@ -96,13 +96,13 @@ async def update_seller_transaction(transaction_id: str, transaction_update: Sel
 
 @router.delete("/transactions/{transaction_id}")
 async def delete_seller_transaction(transaction_id: str):
-    """Delete a seller transaction"""
-    result = await seller_transactions_collection.delete_one({"id": transaction_id})
+    """Delete a seller transaction by logId"""
+    result = await seller_transactions_collection.delete_one({"logId": transaction_id})
     
     if result.deleted_count == 0:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Transaction not found"
+            detail="Payment not found"
         )
     
     return {"message": "Transaction deleted successfully"}
