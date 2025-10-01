@@ -12,15 +12,49 @@ import { format } from 'date-fns';
 
 const SellerPayment = () => {
   const [formData, setFormData] = useState({
+    sellerId: '',
     sellerName: '',
     sellerPhone: '',
+    sellerAddress: '',
     paymentAmount: '',
     paymentDate: null,
     assocMonth: '',
     leatherType: 'Raw'
   });
   const [status, setStatus] = useState('');
-  const [payments, setPayments] = useState(mockSellerPayments);
+  const [payments, setPayments] = useState([]);
+  const [registeredSellers, setRegisteredSellers] = useState([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState(null);
+
+  // Fetch registered sellers and payments on component mount
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setIsLoading(true);
+        setError(null);
+
+        // Fetch all users to get registered sellers
+        const [users, paymentsList] = await Promise.all([
+          userAPI.getAllUsers(),
+          sellerAPI.getPayments()
+        ]);
+
+        // Filter users to get only sellers
+        const sellers = users.filter(user => user.role === 'Seller');
+        setRegisteredSellers(sellers);
+        setPayments(paymentsList);
+
+      } catch (error) {
+        console.error('Error fetching data:', error);
+        setError('Failed to load data. Please try again.');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
 
   // Generate associated payment months (current and previous months)
   const generateAssocMonths = () => {
