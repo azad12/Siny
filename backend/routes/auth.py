@@ -8,8 +8,8 @@ from database import users_collection, prepare_for_mongo, parse_from_mongo
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
-@router.post("/login", response_model=Token)
-async def login_user(user_credentials: UserLogin) -> Dict[str, Any]:
+@router.post("/login")
+async def login_user(user_credentials: UserLogin):
     """Authenticate user and return JWT token"""
     # Find user in database
     user_data = await users_collection.find_one({"userId": user_credentials.userId})
