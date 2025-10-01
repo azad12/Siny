@@ -433,18 +433,46 @@ const BuyerTransactions = () => {
                     className="hover:bg-slate-50 cursor-pointer"
                     onDoubleClick={() => handleEditTransaction(transaction)}
                   >
-                    <td className="px-4 py-4 text-sm text-slate-900">{transaction.logId}</td>
-                    <td className="px-4 py-4 text-sm text-slate-900">
+                    <td className="px-3 py-4 text-sm text-slate-900 font-medium">{transaction.logId}</td>
+                    <td className="px-3 py-4 text-sm text-slate-900">
                       {transaction.buyerName}
                     </td>
-                    <td className="px-4 py-4 text-sm text-slate-600">{transaction.type}</td>
-                    <td className="px-4 py-4 text-sm text-slate-600">{transaction.quantity}</td>
-                    <td className="px-4 py-4 text-sm text-slate-600">{formatIndian(transaction.price)}</td>
-                    <td className="px-4 py-4 text-sm text-slate-600">
+                    <td className="px-3 py-4 text-sm text-slate-600 max-w-xs">
+                      <div className="truncate">
+                        {registeredBuyers.find(b => b.id === transaction.buyerId)?.phone || transaction.buyerPhone || 'N/A'}
+                      </div>
+                      <div className="text-xs text-slate-400 truncate">
+                        {registeredBuyers.find(b => b.id === transaction.buyerId)?.address || 'N/A'}
+                      </div>
+                    </td>
+                    <td className="px-3 py-4 text-sm text-slate-600">{transaction.type}</td>
+                    <td className="px-3 py-4 text-sm text-slate-600">{transaction.quantity}</td>
+                    <td className="px-3 py-4 text-sm text-slate-600 max-w-xs">
+                      <div className="truncate" title={transaction.description}>
+                        {transaction.description}
+                      </div>
+                    </td>
+                    <td className="px-3 py-4 text-sm text-slate-600 font-medium">{formatIndian(transaction.price)}</td>
+                    <td className="px-3 py-4 text-sm text-slate-600">
                       {new Date(transaction.saleDate).toLocaleDateString('en-IN')}
                     </td>
-                    <td className="px-4 py-4 text-sm text-slate-600">
+                    <td className="px-3 py-4 text-sm text-slate-600">
                       {transaction.paymentDueDate ? new Date(transaction.paymentDueDate).toLocaleDateString('en-IN') : 'N/A'}
+                    </td>
+                    <td className="px-3 py-4 text-sm text-slate-600">{transaction.loggedBy}</td>
+                    <td className="px-3 py-4 text-sm text-slate-600">
+                      {transaction.loggedOn ? new Date(transaction.loggedOn).toLocaleDateString('en-IN', {
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                      }) : 'N/A'}
+                    </td>
+                    <td className="px-3 py-4 text-sm text-slate-600 max-w-xs">
+                      <div className="truncate" title={transaction.editReason}>
+                        {transaction.editReason || 'N/A'}
+                      </div>
                     </td>
                   </tr>
                 ))}
