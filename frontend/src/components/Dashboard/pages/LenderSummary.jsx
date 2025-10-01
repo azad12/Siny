@@ -108,6 +108,11 @@ const LenderSummary = () => {
     fetchLenderData();
   }, []);
 
+  const handleLenderDoubleClick = (lender) => {
+    setSelectedLender(lender);
+    setIsStatementModalOpen(true);
+  };
+
   return (
     <div className="space-y-6">
       {/* Summary Cards */}
