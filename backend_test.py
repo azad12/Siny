@@ -274,13 +274,13 @@ class APITester:
         
         # Test create new user (RegisterUsers component functionality)
         new_user_data = {
-            "userId": f"test_seller_{int(datetime.now().timestamp())}",
-            "password": "testpass123",
+            "userId": f"test_seller_{int(datetime.now().timestamp()) % 10000}",
+            "password": "test123",
             "firstName": "Rajesh",
             "lastName": "Sharma",
             "role": "Seller",
             "phone": "9876543210",
-            "email": f"rajesh.test{int(datetime.now().timestamp())}@example.com",
+            "email": f"rajesh.test{int(datetime.now().timestamp()) % 10000}@example.com",
             "address": "123 Test Street, Mumbai, Maharashtra, India",
             "accountNumber": "1234567890",
             "ifscCode": "HDFC0001234"
