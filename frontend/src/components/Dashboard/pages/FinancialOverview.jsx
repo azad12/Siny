@@ -13,7 +13,10 @@ const FinancialOverview = () => {
     // Payable amounts
     sellerRemaining: 0,
     buyerRemaining: 0,
-    totalPayable: 0
+    totalPayable: 0,
+    // Calculated values
+    remainingCash: 0,
+    netOutstanding: 0
   });
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
