@@ -20,16 +20,17 @@ const leatherSources = [
 
 const EditSellerTransactionModal = ({ transaction, isOpen, onClose, onSave }) => {
   const [formData, setFormData] = useState({
-    sellerName: `${transaction?.firstName || ''} ${transaction?.lastName || ''}`.trim(),
-    leatherType: transaction?.type || 'Raw',
-    quantity: transaction?.quantity?.toString() || '',
-    categoryA: '',
-    categoryK: '',
-    footMeasurement: '',
-    leatherSource: transaction?.leatherSource || '',
-    purchaseDate: transaction?.purchaseDate ? parseISO(transaction.purchaseDate) : null,
-    totalPrice: transaction?.price?.toString() || ''
+    sellerName: '',
+    sellerPhone: '',
+    type: 'Raw',
+    quantity: 0,
+    description: '',
+    price: 0,
+    leatherSource: '',
+    purchaseDate: null,
+    editReason: ''
   });
+  const [isLoading, setIsLoading] = useState(false);
 
   React.useEffect(() => {
     if (transaction) {
