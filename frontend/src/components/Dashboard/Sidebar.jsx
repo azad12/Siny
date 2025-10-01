@@ -7,6 +7,7 @@ import {
   Wallet, 
   Receipt, 
   UserPlus, 
+  Database,
   PieChart,
   ChevronDown,
   ChevronRight,
