@@ -44,7 +44,7 @@ const LenderSummary = () => {
         });
 
         // Create breakdown data by lender name
-        const breakdown = transactions.reduce((acc, transaction) => {
+        const breakdown = transactionsData.reduce((acc, transaction) => {
           const lenderName = transaction.lenderName;
           
           if (!acc[lenderName]) {
