@@ -267,10 +267,9 @@
 
 ## test_plan:
   current_focus:
-    - "BuyerDashboard Consolidation Fix"
+    - "SellerPayment Data Persistence Fix"
   stuck_tasks:
     - "SellerPayment Data Persistence Fix"
-    - "BuyerDashboard Consolidation Fix"
   test_all: false
   test_priority: "high_first"
 
