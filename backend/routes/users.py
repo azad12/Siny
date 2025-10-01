@@ -18,40 +18,59 @@ async def get_all_users() -> List[UserResponse]:
 @router.post("", response_model=UserResponse)
 async def create_user(user_data: UserCreate) -> UserResponse:
     """Create a new user"""
-    # Check if user already exists
-    existing_user = await users_collection.find_one({"userId": user_data.userId})
-    if existing_user:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="User ID already exists"
-        )
+    try:
+        # Check if user already exists
+        existing_user = await users_collection.find_one({"userId": user_data.userId})
+        if existing_user:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="User ID already exists"
+            )
+        
+        # Check if email already exists
+        existing_email = await users_collection.find_one({"email": user_data.email})
+        if existing_email:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Email already exists"
+            )
+        
+        # Validate password length before hashing
+        if len(user_data.password) > 72:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Password too long (max 72 characters)"
+            )
+        
+        # Hash password and create user
+        hashed_password = get_password_hash(user_data.password)
+        user_dict = user_data.dict()
+        user_dict["password"] = hashed_password
+        
+        user = User(**user_dict)
+        user_mongo_data = prepare_for_mongo(user.dict())
+        
+        # Insert into database
+        result = await users_collection.insert_one(user_mongo_data)
+        
+        if not result.inserted_id:
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail="Failed to create user in database"
+            )
+        
+        return UserResponse(**user.dict())
     
-    # Check if email already exists
-    existing_email = await users_collection.find_one({"email": user_data.email})
-    if existing_email:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Email already exists"
-        )
-    
-    # Hash password and create user
-    hashed_password = get_password_hash(user_data.password)
-    user_dict = user_data.dict()
-    user_dict["password"] = hashed_password
-    
-    user = User(**user_dict)
-    user_mongo_data = prepare_for_mongo(user.dict())
-    
-    # Insert into database
-    result = await users_collection.insert_one(user_mongo_data)
-    
-    if not result.inserted_id:
+    except HTTPException:
+        # Re-raise HTTP exceptions as they are
+        raise
+    except Exception as e:
+        print(f"Unexpected error in create_user: {str(e)}")
+        print(f"User data: {user_data}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Failed to create user"
+            detail=f"Internal server error: {str(e)}"
         )
-    
-    return UserResponse(**user.dict())
 
 @router.get("/{user_id}", response_model=UserResponse)
 async def get_user(user_id: str) -> UserResponse:
