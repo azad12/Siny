@@ -127,7 +127,15 @@ const RegisterUsers = () => {
 
       // Generate login credentials
       const loginUserId = `${(formData.firstName || '').toLowerCase().substring(0,3)}_${(formData.lastName || '').toLowerCase().substring(0,3)}${Math.floor(Math.random() * 100)}`;
-      const password = Math.random().toString(36).substring(2, 10);
+      let password = Math.random().toString(36).substring(2, 10);
+      
+      // Ensure password is safe for bcrypt (max 72 bytes)
+      if (password.length > 72) {
+        password = password.substring(0, 72);
+      }
+      
+      console.log('Generated password length:', password.length);
+      console.log('Generated loginUserId:', loginUserId);
 
       // Create user data for API
       const userData = {
