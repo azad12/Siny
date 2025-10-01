@@ -5,46 +5,93 @@ import { formatIndian, buyerAPI } from '../../../services/api';
 import BuyerDetailedStatement from '../modals/BuyerDetailedStatement';
 
 const BuyerDashboard = () => {
-  const summary = calculateBuyerSummary();
+  const [summary, setSummary] = useState({
+    totalTransactions: 0,
+    totalPayments: 0,
+    remainingPayment: 0
+  });
+  const [transactions, setTransactions] = useState([]);
+  const [payments, setPayments] = useState([]);
+  const [buyerBreakdown, setBuyerBreakdown] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [selectedBuyer, setSelectedBuyer] = useState(null);
   const [isStatementModalOpen, setIsStatementModalOpen] = useState(false);
-  
-  // Create breakdown data by combining transactions and payments
-  const buyerBreakdown = mockBuyerTransactions.reduce((acc, transaction) => {
-    const buyerId = transaction.buyerId;
-    const buyerName = `${transaction.firstName} ${transaction.lastName}`;
-    
-    if (!acc[buyerId]) {
-      acc[buyerId] = {
-        id: buyerId,
-        name: buyerName,
-        totalTransactions: 0,
-        totalPayments: 0,
-        remainingPayment: 0,
-        lastTransaction: null
-      };
-    }
-    
-    acc[buyerId].totalTransactions += transaction.price;
-    acc[buyerId].lastTransaction = transaction.saleDate;
-    
-    return acc;
-  }, {});
-  
-  // Add payments to breakdown
-  mockBuyerPayments.forEach(payment => {
-    const buyerId = payment.buyerId;
-    if (buyerBreakdown[buyerId]) {
-      buyerBreakdown[buyerId].totalPayments += payment.paymentMade;
-    }
-  });
-  
-  // Calculate remaining payments
-  Object.values(buyerBreakdown).forEach(buyer => {
-    buyer.remainingPayment = buyer.totalTransactions - buyer.totalPayments;
-  });
-  
-  const breakdownArray = Object.values(buyerBreakdown);
+
+  // Fetch buyer data on component mount
+  useEffect(() => {
+    const fetchBuyerData = async () => {
+      try {
+        setIsLoading(true);
+        setError(null);
+
+        // Fetch transactions and payments from API
+        const [transactionsData, paymentsData] = await Promise.all([
+          buyerAPI.getTransactions(),
+          buyerAPI.getPayments()
+        ]);
+
+        setTransactions(transactionsData);
+        setPayments(paymentsData);
+
+        // Calculate summary
+        const totalTransactions = transactionsData.reduce((sum, t) => sum + (t.price || 0), 0);
+        const totalPayments = paymentsData.reduce((sum, p) => sum + (p.paymentMade || 0), 0);
+        const remainingPayment = totalTransactions - totalPayments;
+
+        setSummary({
+          totalTransactions,
+          totalPayments,
+          remainingPayment
+        });
+
+        // Create breakdown data by combining transactions and payments
+        const breakdown = transactionsData.reduce((acc, transaction) => {
+          const buyerId = transaction.buyerId;
+          const buyerName = transaction.buyerName;
+          
+          if (!acc[buyerId]) {
+            acc[buyerId] = {
+              id: buyerId,
+              name: buyerName,
+              totalTransactions: 0,
+              totalPayments: 0,
+              remainingPayment: 0,
+              lastTransaction: null
+            };
+          }
+          
+          acc[buyerId].totalTransactions += transaction.price;
+          acc[buyerId].lastTransaction = transaction.saleDate;
+          
+          return acc;
+        }, {});
+        
+        // Add payments to breakdown
+        paymentsData.forEach(payment => {
+          const buyerId = payment.buyerId;
+          if (breakdown[buyerId]) {
+            breakdown[buyerId].totalPayments += payment.paymentMade;
+          }
+        });
+        
+        // Calculate remaining payments
+        Object.values(breakdown).forEach(buyer => {
+          buyer.remainingPayment = buyer.totalTransactions - buyer.totalPayments;
+        });
+        
+        setBuyerBreakdown(Object.values(breakdown));
+
+      } catch (error) {
+        console.error('Error fetching buyer dashboard data:', error);
+        setError('Failed to load buyer dashboard data.');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchBuyerData();
+  }, []);
 
   const handleBuyerDoubleClick = (buyer) => {
     setSelectedBuyer(buyer);
