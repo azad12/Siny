@@ -32,27 +32,20 @@ const EditSellerTransactionModal = ({ transaction, isOpen, onClose, onSave }) =>
   });
   const [isLoading, setIsLoading] = useState(false);
 
-  React.useEffect(() => {
+  // Initialize form data when transaction changes
+  useEffect(() => {
     if (transaction) {
-      // Parse description for categories
-      if (transaction.description && transaction.description.includes('{')) {
-        const match = transaction.description.match(/\{A:\s*(\d+),\s*K:\s*(\d+)\}/);
-        if (match) {
-          setFormData(prev => ({
-            ...prev,
-            categoryA: match[1],
-            categoryK: match[2]
-          }));
-        }
-      } else if (transaction.description && transaction.description.includes('Foot:')) {
-        const match = transaction.description.match(/Foot:\s*([\d.]+)/);
-        if (match) {
-          setFormData(prev => ({
-            ...prev,
-            footMeasurement: match[1]
-          }));
-        }
-      }
+      setFormData({
+        sellerName: transaction.sellerName || `${transaction.firstName} ${transaction.lastName}`,
+        sellerPhone: transaction.sellerPhone || '',
+        type: transaction.type || 'Raw',
+        quantity: transaction.quantity || 0,
+        description: transaction.description || '',
+        price: transaction.price || 0,
+        leatherSource: transaction.leatherSource || '',
+        purchaseDate: transaction.purchaseDate ? new Date(transaction.purchaseDate) : null,
+        editReason: ''
+      });
     }
   }, [transaction]);
 
@@ -64,53 +57,69 @@ const EditSellerTransactionModal = ({ transaction, isOpen, onClose, onSave }) =>
   };
 
   const validateCategories = () => {
-    if (formData.leatherType === 'Raw') {
-      const totalCategories = (parseFloat(formData.categoryA) || 0) + (parseFloat(formData.categoryK) || 0);
-      const quantity = parseFloat(formData.quantity) || 0;
-      return totalCategories === quantity;
+    if (formData.type === 'Raw' && formData.description) {
+      // Try to parse category breakdown from description like "{A: 60, K: 40}"
+      const match = formData.description.match(/\{A:\s*(\d+),\s*K:\s*(\d+)\}/);
+      if (match) {
+        const totalCategories = parseInt(match[1]) + parseInt(match[2]);
+        return totalCategories === formData.quantity;
+      }
     }
     return true;
   };
 
-  const handleSave = () => {
-    if (!validateCategories()) {
-      alert('❌ For Raw leather type, total categories must equal quantity');
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    
+    if (!formData.editReason.trim()) {
+      alert('Please provide a reason for editing this transaction.');
       return;
     }
 
-    const updatedTransaction = {
-      ...transaction,
-      firstName: formData.sellerName.split(' ')[0] || '',
-      lastName: formData.sellerName.split(' ')[1] || '',
-      type: formData.leatherType,
-      quantity: parseFloat(formData.quantity) || 0,
-      description: formData.leatherType === 'Raw' 
-        ? `{A: ${formData.categoryA || 0}, K: ${formData.categoryK || 0}}`
-        : `Foot: ${formData.footMeasurement || 0}`,
-      price: parseFloat(formData.totalPrice) || 0,
-      leatherSource: formData.leatherSource,
-      purchaseDate: formData.purchaseDate ? format(formData.purchaseDate, 'yyyy-MM-dd') : transaction.purchaseDate,
-      updatedOn: new Date().toISOString()
-    };
+    if (!validateCategories()) {
+      alert('For Raw leather type, total categories in description must equal quantity');
+      return;
+    }
 
-    onSave(updatedTransaction);
-    onClose();
+    try {
+      setIsLoading(true);
+
+      const updatedTransaction = {
+        ...transaction,
+        sellerName: formData.sellerName,
+        sellerPhone: formData.sellerPhone,
+        type: formData.type,
+        quantity: parseInt(formData.quantity),
+        description: formData.description,
+        price: parseFloat(formData.price),
+        leatherSource: formData.leatherSource,
+        purchaseDate: formData.purchaseDate ? format(formData.purchaseDate, 'yyyy-MM-dd') : transaction.purchaseDate,
+        editReason: formData.editReason,
+        updatedOn: new Date().toISOString()
+      };
+
+      await onSave(updatedTransaction);
+      onClose();
+      
+    } catch (error) {
+      console.error('Error updating transaction:', error);
+      alert('Failed to update transaction. Please try again.');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   if (!transaction) return null;
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Edit Seller Transaction</DialogTitle>
-          <DialogDescription>
-            Transaction ID: {transaction.logId}
-          </DialogDescription>
+          <DialogTitle>Edit Seller Transaction - {transaction.logId}</DialogTitle>
         </DialogHeader>
         
-        <div className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Left Column */}
             <div className="space-y-4">
               <div>
@@ -119,13 +128,24 @@ const EditSellerTransactionModal = ({ transaction, isOpen, onClose, onSave }) =>
                   id="sellerName"
                   value={formData.sellerName}
                   onChange={(e) => handleInputChange('sellerName', e.target.value)}
-                  placeholder="Enter seller name"
+                  disabled
+                  className="bg-slate-50"
+                />
+                <p className="text-xs text-slate-500 mt-1">Seller name cannot be changed</p>
+              </div>
+
+              <div>
+                <Label htmlFor="sellerPhone">Phone</Label>
+                <Input
+                  id="sellerPhone"
+                  value={formData.sellerPhone}
+                  onChange={(e) => handleInputChange('sellerPhone', e.target.value)}
                 />
               </div>
 
               <div>
                 <Label htmlFor="leatherType">Leather Type</Label>
-                <Select value={formData.leatherType} onValueChange={(value) => handleInputChange('leatherType', value)}>
+                <Select value={formData.type} onValueChange={(value) => handleInputChange('type', value)}>
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
@@ -144,60 +164,38 @@ const EditSellerTransactionModal = ({ transaction, isOpen, onClose, onSave }) =>
                   type="number"
                   value={formData.quantity}
                   onChange={(e) => handleInputChange('quantity', e.target.value)}
-                  placeholder="Enter quantity"
+                  required
                 />
               </div>
 
-              {formData.leatherType === 'Raw' && (
-                <div className="space-y-4">
-                  <h4 className="font-semibold">Category Breakup</h4>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <Label htmlFor="categoryA">Category A</Label>
-                      <Input
-                        id="categoryA"
-                        type="number"
-                        value={formData.categoryA}
-                        onChange={(e) => handleInputChange('categoryA', e.target.value)}
-                        placeholder="0"
-                      />
-                    </div>
-                    <div>
-                      <Label htmlFor="categoryK">Category K</Label>
-                      <Input
-                        id="categoryK"
-                        type="number"
-                        value={formData.categoryK}
-                        onChange={(e) => handleInputChange('categoryK', e.target.value)}
-                        placeholder="0"
-                      />
-                    </div>
-                  </div>
-                  {!validateCategories() && formData.quantity && (formData.categoryA || formData.categoryK) && (
-                    <p className="text-red-600 text-sm">
-                      ❌ Total categories must equal quantity
-                    </p>
-                  )}
-                </div>
-              )}
-
-              {(formData.leatherType === 'Blue' || formData.leatherType === 'Finish') && (
-                <div>
-                  <Label htmlFor="footMeasurement">Foot Measurement</Label>
-                  <Input
-                    id="footMeasurement"
-                    type="number"
-                    step="0.01"
-                    value={formData.footMeasurement}
-                    onChange={(e) => handleInputChange('footMeasurement', e.target.value)}
-                    placeholder="0.00"
-                  />
-                </div>
-              )}
+              <div>
+                <Label htmlFor="description">Description</Label>
+                <Input
+                  id="description"
+                  value={formData.description}
+                  onChange={(e) => handleInputChange('description', e.target.value)}
+                  placeholder={formData.type === 'Raw' ? '{A: 60, K: 40}' : 'Foot: 25.5'}
+                />
+                <p className="text-xs text-slate-500 mt-1">
+                  {formData.type === 'Raw' ? 'Format: {A: value, K: value}' : 'Format: Foot: value'}
+                </p>
+              </div>
             </div>
 
             {/* Right Column */}
             <div className="space-y-4">
+              <div>
+                <Label htmlFor="price">Total Price (₹)</Label>
+                <Input
+                  id="price"
+                  type="number"
+                  step="0.01"
+                  value={formData.price}
+                  onChange={(e) => handleInputChange('price', e.target.value)}
+                  required
+                />
+              </div>
+
               <div>
                 <Label htmlFor="leatherSource">Leather Source</Label>
                 <Select value={formData.leatherSource} onValueChange={(value) => handleInputChange('leatherSource', value)}>
@@ -236,27 +234,36 @@ const EditSellerTransactionModal = ({ transaction, isOpen, onClose, onSave }) =>
               </div>
 
               <div>
-                <Label htmlFor="totalPrice">Total Price (₹)</Label>
-                <Input
-                  id="totalPrice"
-                  type="number"
-                  value={formData.totalPrice}
-                  onChange={(e) => handleInputChange('totalPrice', e.target.value)}
-                  placeholder="Enter total price"
+                <Label htmlFor="editReason">Edit Reason *</Label>
+                <Textarea
+                  id="editReason"
+                  value={formData.editReason}
+                  onChange={(e) => handleInputChange('editReason', e.target.value)}
+                  placeholder="Please provide a reason for editing this transaction..."
+                  required
+                  rows={3}
                 />
               </div>
             </div>
           </div>
 
-          <div className="flex justify-end space-x-2">
-            <Button variant="outline" onClick={onClose}>
+          {!validateCategories() && formData.quantity && formData.description && (
+            <div className="bg-red-50 border border-red-200 rounded-lg p-3">
+              <p className="text-red-600 text-sm">
+                ❌ For Raw leather type, total categories in description must equal quantity
+              </p>
+            </div>
+          )}
+
+          <div className="flex justify-end space-x-3 pt-4">
+            <Button type="button" variant="outline" onClick={onClose} disabled={isLoading}>
               Cancel
             </Button>
-            <Button onClick={handleSave}>
-              Save Changes
+            <Button type="submit" disabled={isLoading}>
+              {isLoading ? 'Updating...' : 'Update Transaction'}
             </Button>
           </div>
-        </div>
+        </form>
       </DialogContent>
     </Dialog>
   );
