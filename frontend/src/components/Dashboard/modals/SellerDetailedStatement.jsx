@@ -116,29 +116,29 @@ const SellerDetailedStatement = ({ seller, isOpen, onClose }) => {
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <div className="text-center p-3 bg-blue-50 rounded-lg">
                   <div className="text-sm text-blue-600 font-medium">Total Purchases</div>
-                  <div className="text-xl font-bold text-blue-700">{formatIndian(totalDebits)}</div>
-                  <div className="text-xs text-blue-500">{sellerTransactions.length} transactions</div>
+                  <div className="text-xl font-bold text-blue-700">{formatIndian(summary.totalPurchases)}</div>
+                  <div className="text-xs text-blue-500">{summary.transactionCount} transactions</div>
                 </div>
                 <div className="text-center p-3 bg-green-50 rounded-lg">
                   <div className="text-sm text-green-600 font-medium">Total Payments</div>
-                  <div className="text-xl font-bold text-green-700">{formatIndian(totalCredits)}</div>
-                  <div className="text-xs text-green-500">{sellerPayments.length} payments</div>
+                  <div className="text-xl font-bold text-green-700">{formatIndian(summary.totalPayments)}</div>
+                  <div className="text-xs text-green-500">{summary.paymentCount} payments</div>
                 </div>
-                <div className={`text-center p-3 rounded-lg ${finalBalance > 0 ? 'bg-red-50' : 'bg-green-50'}`}>
-                  <div className={`text-sm font-medium ${finalBalance > 0 ? 'text-red-600' : 'text-green-600'}`}>
+                <div className={`text-center p-3 rounded-lg ${summary.outstandingBalance > 0 ? 'bg-red-50' : 'bg-green-50'}`}>
+                  <div className={`text-sm font-medium ${summary.outstandingBalance > 0 ? 'text-red-600' : 'text-green-600'}`}>
                     Outstanding Balance
                   </div>
-                  <div className={`text-xl font-bold ${finalBalance > 0 ? 'text-red-700' : 'text-green-700'}`}>
-                    {formatIndian(Math.abs(finalBalance))}
+                  <div className={`text-xl font-bold ${summary.outstandingBalance > 0 ? 'text-red-700' : 'text-green-700'}`}>
+                    {formatIndian(Math.abs(summary.outstandingBalance))}
                   </div>
-                  <div className={`text-xs ${finalBalance > 0 ? 'text-red-500' : 'text-green-500'}`}>
-                    {finalBalance > 0 ? 'Amount Payable' : 'Overpaid'}
+                  <div className={`text-xs ${summary.outstandingBalance > 0 ? 'text-red-500' : 'text-green-500'}`}>
+                    {summary.outstandingBalance > 0 ? 'Amount Payable' : 'Overpaid'}
                   </div>
                 </div>
                 <div className="text-center p-3 bg-slate-50 rounded-lg">
                   <div className="text-sm text-slate-600 font-medium">Statement Period</div>
-                  <div className="text-lg font-bold text-slate-700">All Time</div>
-                  <div className="text-xs text-slate-500">{statementEntries.length} entries</div>
+                  <div className="text-lg font-bold text-slate-700">{summary.statementPeriod}</div>
+                  <div className="text-xs text-slate-500">{statement.length} entries</div>
                 </div>
               </div>
             </CardContent>
