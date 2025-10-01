@@ -134,6 +134,7 @@ class BuyerTransaction(BaseModel):
     loggedBy: str
     loggedOn: datetime = Field(default_factory=datetime.utcnow)
     updatedOn: datetime = Field(default_factory=datetime.utcnow)
+    editReason: Optional[str] = None
 
 class BuyerTransactionCreate(BaseModel):
     buyerId: str
