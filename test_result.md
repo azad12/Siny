@@ -290,11 +290,11 @@
 
   - task: "SellerPayment Edit Modal Implementation"
     implemented: true
-    working: true
+    working: "NA"
     file: "SellerPayment.jsx, EditSellerPaymentModal.jsx"
-    stuck_count: 0
+    stuck_count: 1
     priority: "high"
-    needs_retesting: false
+    needs_retesting: true
     status_history:
         - working: "NA"
           agent: "main"
@@ -302,6 +302,21 @@
         - working: true
           agent: "testing"
           comment: "✅ SELLERPAYMENT EDIT MODAL TESTING COMPLETE! Comprehensive testing confirms the edit modal implementation is working perfectly. Key findings: 1) Double-Click Edit: Successfully opens edit modal when double-clicking on payment rows in the table. 2) Edit Modal Form: All form fields present and functional - seller name (disabled/read-only as expected), payment amount (editable), payment date (calendar picker), associated month (dropdown), leather type (dropdown), edit reason (required textarea). 3) Form Validation: Edit reason field is properly required - modal prevents saving without edit reason. 4) Update Functionality: Successfully tested editing payment amount from original value to 25000, changing leather type to Blue, and providing edit reason. Modal closes after successful update. 5) Modal Behavior: Modal opens/closes properly, form pre-fills with existing data correctly. The edit modal feature meets all requirements from the review request and is fully functional."
+        - working: "NA"
+          agent: "main"
+          comment: "CRITICAL BUG IDENTIFIED: User reported that payment edits show initially but disappear when navigating away and returning to the tab. Issue was that edits were only saved to local state, not persisted to backend. FIXES IMPLEMENTED: 1) Updated handleSaveEdit to call sellerAPI.updatePayment() 2) Modified backend routes/sellers.py to use logId instead of id for payment updates 3) Fixed EditSellerPaymentModal to send SellerPaymentCreate-compliant data structure. Need retesting to verify persistence works correctly."
+
+  - task: "SellerPayment Data Persistence Fix"
+    implemented: true
+    working: "NA"
+    file: "SellerPayment.jsx, EditSellerPaymentModal.jsx, backend/routes/sellers.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: "NA"
+          agent: "main"
+          comment: "Fixed critical bug where payment edits were not persisting to database. Updated handleSaveEdit to call backend API, modified backend to use logId for payment identification, ensured proper data structure sent to API. Changes should make payment edits persistent across navigation."
 
   - task: "BuyerTransactions Dropdown Implementation"
     implemented: true
