@@ -162,7 +162,27 @@ const BuyerDashboard = () => {
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-slate-200">
-              {breakdownArray.map((buyer, index) => (
+              {isLoading ? (
+                <tr>
+                  <td colSpan="5" className="px-6 py-8 text-center text-slate-500">
+                    <div className="animate-pulse">Loading buyer data...</div>
+                  </td>
+                </tr>
+              ) : error ? (
+                <tr>
+                  <td colSpan="5" className="px-6 py-8 text-center text-red-500">
+                    <AlertCircle className="mx-auto w-6 h-6 mb-2" />
+                    {error}
+                  </td>
+                </tr>
+              ) : buyerBreakdown.length === 0 ? (
+                <tr>
+                  <td colSpan="5" className="px-6 py-8 text-center text-slate-500">
+                    No buyer transactions found. Create your first buyer transaction to see data here.
+                  </td>
+                </tr>
+              ) : (
+                buyerBreakdown.map((buyer, index) => (
                 <tr
                   key={buyer.id}
                   className="hover:bg-slate-50 cursor-pointer transition-colors"
