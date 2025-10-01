@@ -267,11 +267,11 @@
 
 ## test_plan:
   current_focus:
+    - "SellerPayment Data Persistence Fix"
+  stuck_tasks:
     - "SellerPayment Edit Modal Implementation"
-    - "BuyerTransactions Dropdown Implementation"
-  stuck_tasks: []
   test_all: false
-  test_priority: "high_first"
+  test_priority: "stuck_first"
 
   - task: "SellerPayment Dropdown Implementation"
     implemented: true
