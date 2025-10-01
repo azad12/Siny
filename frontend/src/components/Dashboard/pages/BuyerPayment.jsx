@@ -367,6 +367,18 @@ const BuyerPayment = () => {
           </div>
         </CardContent>
       </Card>
+
+      {/* Edit Payment Modal */}
+      <EditBuyerPaymentModal
+        isOpen={isEditModalOpen}
+        onClose={() => {
+          setIsEditModalOpen(false);
+          setEditingPayment(null);
+        }}
+        payment={editingPayment}
+        onSave={handleSaveEdit}
+        registeredBuyers={registeredBuyers}
+      />
     </div>
   );
 };
