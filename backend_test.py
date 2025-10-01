@@ -389,10 +389,12 @@ class APITester:
         try:
             self.test_health_check()
             self.test_authentication()
+            self.test_user_management_apis()
             self.test_seller_apis()
             self.test_buyer_apis()
             self.test_expense_apis()
             self.test_analytics_apis()
+            self.test_cross_component_integration()
             self.test_data_integrity()
             
         except Exception as e:
