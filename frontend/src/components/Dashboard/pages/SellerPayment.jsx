@@ -158,6 +158,19 @@ const SellerPayment = () => {
     }
   };
 
+  const handleEditPayment = (payment) => {
+    setEditingPayment(payment);
+    setIsEditModalOpen(true);
+  };
+
+  const handleSaveEdit = (updatedPayment) => {
+    setPayments(prev => prev.map(p => 
+      p.logId === updatedPayment.logId ? updatedPayment : p
+    ));
+    setStatus('✅ Payment updated successfully');
+    setEditingPayment(null);
+  };
+
   return (
     <div className="space-y-6">
       <Card>
