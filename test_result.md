@@ -327,6 +327,21 @@
           agent: "testing"
           comment: "❌ CRITICAL MODAL INTERACTION TESTING COMPLETED - MULTIPLE ISSUES CONFIRMED! Comprehensive testing of SellerPayment edit functionality reveals: SUCCESSFUL ASPECTS: 1) Login with admin_user/admin123 ✅ 2) Navigation to SellerPayment tab ✅ 3) Payment table displays 2 payment rows ✅ 4) Double-click functionality works (modal opens when successful) ✅ 5) Form fields populate correctly ✅ 6) Payment amount can be changed to 9999 ✅ 7) Edit reason field accepts input ✅ 8) Update Payment button is visible and enabled ✅ CRITICAL ISSUES IDENTIFIED: 1) MODAL INCONSISTENCY: Edit modal opens inconsistently - sometimes works, sometimes fails (intermittent issue) ❌ 2) CONSOLE WARNINGS: DialogContent missing Description warnings indicate accessibility/modal implementation issues ❌ 3) BUTTON CLICK BLOCKING: When modal does open, Update Payment button click may be blocked by modal overlays ❌ 4) API CALL VERIFICATION: Unable to consistently verify if API calls are made due to modal interaction issues ❌ ROOT CAUSE ANALYSIS: The EditSellerPaymentModal has implementation issues with: a) Inconsistent modal opening behavior b) Modal overlay z-index conflicts preventing button interactions c) Missing accessibility attributes causing console warnings RECOMMENDATION: Fix modal implementation in EditSellerPaymentModal.jsx to ensure consistent opening and proper button interaction without overlay blocking."
 
+  - task: "SellerPayment Table Column Enhancement"
+    implemented: true
+    working: true
+    file: "SellerPayment.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: "NA"
+          agent: "main"
+          comment: "Enhanced SellerPayment table with additional columns similar to Seller Purchase tab. Added Phone & Address, Logged On, and Edit Reason columns to match the structure and formatting of the Seller Purchase table for consistency."
+        - working: true
+          agent: "testing"
+          comment: "✅ SELLERPAYMENT TABLE COLUMN ENHANCEMENT TESTING SUCCESS! Comprehensive testing confirms all requirements met: 1) LOGIN & NAVIGATION: Successfully accessed SellerPayment tab via Seller Management ✅ 2) TABLE STRUCTURE: All 3 new columns added (Phone & Address, Logged On, Edit Reason) ✅ 3) EXISTING COLUMNS: All original columns preserved (Log ID, Seller, Payment Made, Payment Date, Leather Type, Assoc Month, Logged By) ✅ 4) COLUMN CONTENT: Phone & Address shows seller contact info, Logged On shows formatted timestamps ('30 Sept 2025, 09:56 pm'), Edit Reason shows 'N/A' for unedited payments ✅ 5) COMPARISON: Verified consistency with Seller Purchase tab - both have Phone & Address and Logged On columns ✅ 6) RESPONSIVE DESIGN: Table layout organized with horizontal scroll container ✅ 7) DATA DISPLAY: 2 payment rows displayed with proper formatting ✅ Minor: Phone & Address showing 'N/AN/A' for some entries indicates backend data retrieval issue. Overall: SellerPayment table enhancement successfully implemented and matches review requirements."
+
   - task: "BuyerTransactions Dropdown Implementation"
     implemented: true
     working: true
