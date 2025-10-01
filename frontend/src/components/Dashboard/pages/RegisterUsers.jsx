@@ -403,8 +403,8 @@ const RegisterUsers = () => {
               </div>
 
               <div className="space-y-4 flex flex-col justify-end">
-                <Button type="submit" size="lg" className="w-full">
-                  Register User
+                <Button type="submit" size="lg" className="w-full" disabled={isLoading}>
+                  {isLoading ? 'Registering...' : 'Register User'}
                 </Button>
               </div>
             </div>
