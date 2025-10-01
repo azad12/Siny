@@ -4,29 +4,101 @@ import ValueBox from '../ValueBox';
 import { formatIndian, lenderAPI } from '../../../services/api';
 
 const LenderSummary = () => {
-  const summary = calculateLenderSummary();
-  
-  // Create breakdown data by combining transactions and payments
-  const lenderBreakdown = mockLenderTransactions.reduce((acc, transaction) => {
-    const lenderId = transaction.lenderId;
-    const lenderName = `${transaction.firstName} ${transaction.lastName}`;
-    
-    if (!acc[lenderId]) {
-      acc[lenderId] = {
-        id: lenderId,
-        name: lenderName,
-        totalLent: 0,
-        totalPayments: 0,
-        remaining: 0,
-        lastTransaction: null
-      };
-    }
-    
-    acc[lenderId].totalLent += transaction.amountLent;
-    acc[lenderId].lastTransaction = transaction.date;
-    
-    return acc;
-  }, {});
+  const [summary, setSummary] = useState({
+    totalAmountLent: 0,
+    totalPayments: 0,
+    totalRemaining: 0
+  });
+  const [lenderBreakdown, setLenderBreakdown] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const fetchLenderData = async () => {
+      try {
+        setIsLoading(true);
+        setError(null);
+
+        const [transactions, payments] = await Promise.all([
+          lenderAPI.getTransactions(),
+          lenderAPI.getPayments()
+        ]);
+
+        // Calculate summary totals
+        const totalAmountLent = transactions.reduce((sum, t) => sum + (t.amountLent || 0), 0);
+        const totalPayments = payments.reduce((sum, p) => sum + (p.paymentMade || 0), 0);
+        const totalRemaining = totalAmountLent - totalPayments;
+
+        setSummary({
+          totalAmountLent,
+          totalPayments,
+          totalRemaining
+        });
+
+        // Create breakdown data by lender name
+        const breakdown = transactions.reduce((acc, transaction) => {
+          const lenderName = transaction.lenderName;
+          
+          if (!acc[lenderName]) {
+            acc[lenderName] = {
+              id: transaction.lenderId,
+              name: lenderName,
+              totalLent: 0,
+              totalPayments: 0,
+              remaining: 0,
+              lastTransaction: null,
+              transactionDates: []
+            };
+          }
+          
+          acc[lenderName].totalLent += transaction.amountLent;
+          acc[lenderName].transactionDates.push(new Date(transaction.date));
+          
+          return acc;
+        }, {});
+
+        // Set the most recent transaction date for each lender
+        Object.values(breakdown).forEach(lender => {
+          if (lender.transactionDates.length > 0) {
+            lender.lastTransaction = lender.transactionDates.sort((a, b) => b - a)[0];
+          }
+          delete lender.transactionDates;
+        });
+
+        // Add payments to breakdown
+        payments.forEach(payment => {
+          const lenderName = payment.lenderName;
+          if (breakdown[lenderName]) {
+            breakdown[lenderName].totalPayments += payment.paymentMade;
+          } else {
+            breakdown[lenderName] = {
+              id: payment.lenderId,
+              name: payment.lenderName,
+              totalLent: 0,
+              totalPayments: payment.paymentMade,
+              remaining: 0,
+              lastTransaction: null
+            };
+          }
+        });
+
+        // Calculate remaining for each lender
+        Object.values(breakdown).forEach(lender => {
+          lender.remaining = lender.totalLent - lender.totalPayments;
+        });
+
+        setLenderBreakdown(Object.values(breakdown));
+
+      } catch (error) {
+        console.error('Error fetching lender data:', error);
+        setError('Failed to load lender data.');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchLenderData();
+  }, []);
   
   // Add payments to breakdown
   mockLenderPayments.forEach(payment => {
