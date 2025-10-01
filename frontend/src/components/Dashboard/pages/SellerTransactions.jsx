@@ -43,6 +43,35 @@ const SellerTransactions = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
 
+  // Fetch registered sellers and transactions on component mount
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setIsLoading(true);
+        setError(null);
+
+        // Fetch all users to get registered sellers
+        const [users, transactionsList] = await Promise.all([
+          userAPI.getAllUsers(),
+          sellerAPI.getTransactions()
+        ]);
+
+        // Filter users to get only sellers
+        const sellers = users.filter(user => user.role === 'Seller');
+        setRegisteredSellers(sellers);
+        setTransactions(transactionsList);
+
+      } catch (error) {
+        console.error('Error fetching data:', error);
+        setError('Failed to load data. Please try again.');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
+
   const handleInputChange = (field, value) => {
     setFormData(prev => ({
       ...prev,
