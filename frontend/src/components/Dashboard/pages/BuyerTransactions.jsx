@@ -13,8 +13,10 @@ import EditBuyerTransactionModal from '../modals/EditBuyerTransactionModal';
 
 const BuyerTransactions = () => {
   const [formData, setFormData] = useState({
+    buyerId: '',
     buyerName: '',
     buyerPhone: '',
+    buyerAddress: '',
     leatherType: 'Raw',
     quantity: '',
     categoryA: '',
@@ -25,9 +27,41 @@ const BuyerTransactions = () => {
     totalPrice: ''
   });
   const [status, setStatus] = useState('');
-  const [transactions, setTransactions] = useState(mockBuyerTransactions);
+  const [transactions, setTransactions] = useState([]);
+  const [registeredBuyers, setRegisteredBuyers] = useState([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState(null);
   const [editingTransaction, setEditingTransaction] = useState(null);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+
+  // Fetch registered buyers and transactions on component mount
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setIsLoading(true);
+        setError(null);
+
+        // Fetch all users to get registered buyers
+        const [users, transactionsList] = await Promise.all([
+          userAPI.getAllUsers(),
+          buyerAPI.getTransactions()
+        ]);
+
+        // Filter users to get only buyers
+        const buyers = users.filter(user => user.role === 'Buyer');
+        setRegisteredBuyers(buyers);
+        setTransactions(transactionsList);
+
+      } catch (error) {
+        console.error('Error fetching data:', error);
+        setError('Failed to load data. Please try again.');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
 
   const handleInputChange = (field, value) => {
     setFormData(prev => ({
