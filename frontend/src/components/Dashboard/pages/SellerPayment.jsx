@@ -168,8 +168,9 @@ const SellerPayment = () => {
       setIsLoading(true);
       setStatus('');
 
-      // Update payment in backend via API
-      const savedPayment = await sellerAPI.updatePayment(updatedPayment.logId, updatedPayment);
+      // Update payment in backend via API (use editingPayment.logId since modal might not include it)
+      const paymentId = updatedPayment.logId || editingPayment.logId;
+      const savedPayment = await sellerAPI.updatePayment(paymentId, updatedPayment);
       
       // Update local state with the response from backend
       setPayments(prev => prev.map(p => 
