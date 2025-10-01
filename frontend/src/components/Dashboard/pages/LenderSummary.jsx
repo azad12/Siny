@@ -164,7 +164,27 @@ const LenderSummary = () => {
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-slate-200">
-              {breakdownArray.map((lender, index) => (
+              {isLoading ? (
+                <tr>
+                  <td colSpan="5" className="px-6 py-8 text-center text-slate-500">
+                    <div className="animate-pulse">Loading lender data...</div>
+                  </td>
+                </tr>
+              ) : error ? (
+                <tr>
+                  <td colSpan="5" className="px-6 py-8 text-center text-red-500">
+                    <AlertCircle className="mx-auto w-6 h-6 mb-2" />
+                    {error}
+                  </td>
+                </tr>
+              ) : lenderBreakdown.length === 0 ? (
+                <tr>
+                  <td colSpan="5" className="px-6 py-8 text-center text-slate-500">
+                    No lender data found. Create your first lender transaction to see data here.
+                  </td>
+                </tr>
+              ) : (
+                lenderBreakdown.map((lender, index) => (
                 <tr
                   key={lender.id}
                   className="hover:bg-slate-50 cursor-pointer transition-colors"
