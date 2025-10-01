@@ -99,21 +99,6 @@ const LenderSummary = () => {
 
     fetchLenderData();
   }, []);
-  
-  // Add payments to breakdown
-  mockLenderPayments.forEach(payment => {
-    const lenderId = payment.lenderId;
-    if (lenderBreakdown[lenderId]) {
-      lenderBreakdown[lenderId].totalPayments += payment.paymentMade;
-    }
-  });
-  
-  // Calculate remaining
-  Object.values(lenderBreakdown).forEach(lender => {
-    lender.remaining = lender.totalLent - lender.totalPayments;
-  });
-  
-  const breakdownArray = Object.values(lenderBreakdown);
 
   return (
     <div className="space-y-6">
