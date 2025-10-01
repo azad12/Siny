@@ -308,15 +308,18 @@
 
   - task: "SellerPayment Data Persistence Fix"
     implemented: true
-    working: "NA"
+    working: false
     file: "SellerPayment.jsx, EditSellerPaymentModal.jsx, backend/routes/sellers.py"
-    stuck_count: 0
+    stuck_count: 1
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
         - working: "NA"
           agent: "main"
           comment: "Fixed critical bug where payment edits were not persisting to database. Updated handleSaveEdit to call backend API, modified backend to use logId for payment identification, ensured proper data structure sent to API. Changes should make payment edits persistent across navigation."
+        - working: false
+          agent: "testing"
+          comment: "❌ CRITICAL PERSISTENCE ISSUE CONFIRMED! Comprehensive testing reveals payment edits are still NOT persisting across navigation. ROOT CAUSE IDENTIFIED: API call failing with 404 error - '/api/sellers/payments/undefined' indicates payment.logId is undefined when passed to sellerAPI.updatePayment(). TECHNICAL FINDINGS: 1) Edit modal opens correctly via double-click ✅ 2) Form validation working (edit reason required) ✅ 3) Payment amount can be changed in modal ✅ 4) API call fails with 404 - payment ID is undefined ❌ 5) Changes not visible in table after save ❌ 6) No persistence after navigation ❌ 7) Error message displayed: 'Failed to update payment. Please try again.' ❌ CONSOLE ERRORS: 'Failed to load resource: the server responded with a status of 404 () at /api/sellers/payments/undefined' and 'Error updating payment: AxiosError'. The issue is in the EditSellerPaymentModal.jsx - it's not correctly passing the payment.logId to the API call. The handleSaveEdit function in SellerPayment.jsx receives updatedPayment but the logId may not be properly set."
 
   - task: "BuyerTransactions Dropdown Implementation"
     implemented: true
