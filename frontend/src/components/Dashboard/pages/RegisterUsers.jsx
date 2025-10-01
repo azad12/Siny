@@ -97,7 +97,7 @@ const RegisterUsers = () => {
     return phoneRegex.test(phone);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     
     // Validation
@@ -121,55 +121,63 @@ const RegisterUsers = () => {
       return;
     }
 
-    // Generate new user ID and credentials
-    const rolePrefix = formData.role === 'Admin' ? 'A' : 
-                      formData.role === 'Co-Admin' ? 'CA' : 
-                      formData.role === 'Seller' ? 'S' : 
-                      formData.role === 'Buyer' ? 'B' : 
-                      formData.role === 'Lender' ? 'L' : 
-                      formData.role === 'Borrower' ? 'BR' : 
-                      formData.role === 'Tanner' ? 'TN' : 'I';
-    
-    const newUserId = `${rolePrefix}${Date.now()}`;
-    const loginUserId = `${formData.firstName.toLowerCase().substring(0,3)}_${formData.lastName.toLowerCase().substring(0,3)}${Math.floor(Math.random() * 100)}`;
-    const password = Math.random().toString(36).substring(2, 10);
+    try {
+      setIsLoading(true);
+      setStatus('');
 
-    // Create new user
-    const newUser = {
-      id: newUserId,
-      userId: loginUserId,
-      password: password,
-      firstName: formData.firstName,
-      lastName: formData.lastName,
-      role: formData.role,
-      phone: formData.phone,
-      email: formData.email,
-      address: [formData.streetAddress, formData.pinCode, formData.constituency, formData.district, formData.state].filter(Boolean).join(', '),
-      dateOfBirth: formData.dateOfBirth ? format(formData.dateOfBirth, 'yyyy-MM-dd') : '',
-      accountNumber: formData.accountNumber,
-      ifscCode: formData.ifscCode,
-      createdOn: new Date().toISOString()
-    };
+      // Generate login credentials
+      const loginUserId = `${(formData.firstName || '').toLowerCase().substring(0,3)}_${(formData.lastName || '').toLowerCase().substring(0,3)}${Math.floor(Math.random() * 100)}`;
+      const password = Math.random().toString(36).substring(2, 10);
 
-    setUsers([newUser, ...users]);
-    setStatus(`✅ ${formData.role} registered successfully! Login ID: ${loginUserId}, Password: ${password}`);
-    
-    // Reset form
-    setFormData({
-      firstName: '',
-      lastName: '',
-      role: 'Buyer',
-      phone: '',
-      email: '',
-      dateOfBirth: null,
-      state: '',
-      district: '',
-      constituency: '',
-      pinCode: '',
-      streetAddress: '',
-      accountNumber: '',
-      ifscCode: ''
-    });
+      // Create user data for API
+      const userData = {
+        userId: loginUserId,
+        password: password,
+        firstName: formData.firstName,
+        lastName: formData.lastName,
+        role: formData.role,
+        phone: formData.phone,
+        email: formData.email,
+        address: [formData.streetAddress, formData.pinCode, formData.constituency, formData.district, formData.state].filter(Boolean).join(', '),
+        dateOfBirth: formData.dateOfBirth ? format(formData.dateOfBirth, 'yyyy-MM-dd') : null,
+        accountNumber: formData.accountNumber,
+        ifscCode: formData.ifscCode
+      };
+
+      // Create user via API
+      const newUser = await userAPI.createUser(userData);
+      
+      // Add to local state
+      setUsers([newUser, ...users]);
+      setStatus(`✅ ${formData.role} registered successfully! Login ID: ${loginUserId}, Password: ${password}`);
+      
+      // Reset form
+      setFormData({
+        firstName: '',
+        lastName: '',
+        role: 'Buyer',
+        phone: '',
+        email: '',
+        dateOfBirth: null,
+        state: '',
+        district: '',
+        constituency: '',
+        pinCode: '',
+        streetAddress: '',
+        accountNumber: '',
+        ifscCode: ''
+      });
+
+    } catch (error) {
+      console.error('Error creating user:', error);
+      if (error.response?.data?.detail) {
+        setStatus(`❌ ${error.response.data.detail}`);
+      } else {
+        setStatus('❌ Failed to register user. Please try again.');
+      }
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleEditUser = (user) => {
