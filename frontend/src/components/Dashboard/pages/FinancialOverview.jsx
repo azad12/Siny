@@ -56,6 +56,10 @@ const FinancialOverview = () => {
         // Total payable (what we owe)
         const totalPayable = sellerRemaining + 0; // + lender amounts when available
 
+        // Calculate remaining cash and net outstanding
+        const remainingCash = totalCashInHand - totalSellerPayments - 0; // - expenses when available
+        const netOutstanding = buyerRemaining - sellerRemaining;
+
         setOverview({
           buyerRevenue,
           sellerPayments: totalSellerPayments,
@@ -64,7 +68,9 @@ const FinancialOverview = () => {
           totalCashInHand,
           sellerRemaining,
           buyerRemaining,
-          totalPayable
+          totalPayable,
+          remainingCash,
+          netOutstanding
         });
 
       } catch (error) {
