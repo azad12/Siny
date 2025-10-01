@@ -183,7 +183,7 @@ const SellerDashboard = () => {
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-slate-200">
-              {breakdownArray.map((seller, index) => (
+              {sellerBreakdown.map((seller, index) => (
                 <tr
                   key={seller.id}
                   className="hover:bg-slate-50 cursor-pointer transition-colors"
