@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button } from '../../ui/button';
 import { Input } from '../../ui/input';
 import { Label } from '../../ui/label';
@@ -6,8 +6,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '../../ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../ui/select';
 import { Calendar } from '../../ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '../../ui/popover';
-import { CalendarIcon, Info } from 'lucide-react';
-import { mockBuyerTransactions, formatIndian, generateLogId } from '../../../mockData';
+import { CalendarIcon, Info, AlertCircle } from 'lucide-react';
+import { formatIndian, userAPI, buyerAPI } from '../../../services/api';
 import { format } from 'date-fns';
 import EditBuyerTransactionModal from '../modals/EditBuyerTransactionModal';
 
