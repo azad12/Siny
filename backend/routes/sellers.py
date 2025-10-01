@@ -63,9 +63,9 @@ async def get_seller_transaction(transaction_id: str) -> SellerTransaction:
 
 @router.put("/transactions/{transaction_id}", response_model=SellerTransaction)
 async def update_seller_transaction(transaction_id: str, transaction_update: SellerTransactionCreate) -> SellerTransaction:
-    """Update a seller transaction"""
+    """Update a seller transaction by logId"""
     # Check if transaction exists
-    existing_transaction = await seller_transactions_collection.find_one({"id": transaction_id})
+    existing_transaction = await seller_transactions_collection.find_one({"logId": transaction_id})
     if not existing_transaction:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -79,7 +79,7 @@ async def update_seller_transaction(transaction_id: str, transaction_update: Sel
     
     # Update transaction
     result = await seller_transactions_collection.update_one(
-        {"id": transaction_id},
+        {"logId": transaction_id},
         {"$set": prepared_data}
     )
     
@@ -90,7 +90,7 @@ async def update_seller_transaction(transaction_id: str, transaction_update: Sel
         )
     
     # Return updated transaction
-    updated_data = await seller_transactions_collection.find_one({"id": transaction_id})
+    updated_data = await seller_transactions_collection.find_one({"logId": transaction_id})
     updated_transaction = parse_from_mongo(updated_data)
     return SellerTransaction(**updated_transaction)
 
