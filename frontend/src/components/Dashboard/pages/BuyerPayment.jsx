@@ -25,6 +25,8 @@ const BuyerPayment = () => {
   const [registeredBuyers, setRegisteredBuyers] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [editingPayment, setEditingPayment] = useState(null);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
   // Fetch registered buyers and payments on component mount
   useEffect(() => {
