@@ -98,9 +98,9 @@ const Login = () => {
               <Button 
                 type="submit" 
                 className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 transition-colors"
-                disabled={isLoading}
+                disabled={isLoading || authLoading}
               >
-                {isLoading ? 'Signing in...' : 'Sign In'}
+                {isLoading || authLoading ? 'Signing in...' : 'Sign In'}
               </Button>
             </form>
 
