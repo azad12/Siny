@@ -124,6 +124,7 @@ const BuyerTransactions = () => {
       const transactionData = {
         buyerId: formData.buyerId,
         buyerName: formData.buyerName,
+        buyerPhone: formData.buyerPhone,
         type: formData.leatherType,
         quantity: parseFloat(formData.quantity) || 0,
         description: formData.leatherType === 'Raw' 
