@@ -267,7 +267,7 @@
 
 ## test_plan:
   current_focus:
-    - "Dashboard API Integration Verification"
+    - "Comprehensive Double-Click Edit Functionality Testing"
   stuck_tasks:
     - "SellerPayment Data Persistence Fix"
   test_all: false
