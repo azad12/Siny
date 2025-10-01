@@ -57,21 +57,40 @@ const BuyerDashboard = () => {
               totalTransactions: 0,
               totalPayments: 0,
               remainingPayment: 0,
-              lastTransaction: null
+              lastTransaction: null,
+              transactionDates: []
             };
           }
           
           acc[buyerId].totalTransactions += transaction.price;
-          acc[buyerId].lastTransaction = transaction.saleDate;
+          acc[buyerId].transactionDates.push(new Date(transaction.saleDate));
           
           return acc;
         }, {});
+        
+        // Set the most recent transaction date for each buyer
+        Object.values(breakdown).forEach(buyer => {
+          if (buyer.transactionDates.length > 0) {
+            buyer.lastTransaction = buyer.transactionDates.sort((a, b) => b - a)[0];
+          }
+          delete buyer.transactionDates; // Clean up temporary field
+        });
         
         // Add payments to breakdown
         paymentsData.forEach(payment => {
           const buyerId = payment.buyerId;
           if (breakdown[buyerId]) {
             breakdown[buyerId].totalPayments += payment.paymentMade;
+          } else {
+            // Create entry for buyers who only have payments (no transactions)
+            breakdown[buyerId] = {
+              id: buyerId,
+              name: payment.buyerName,
+              totalTransactions: 0,
+              totalPayments: payment.paymentMade,
+              remainingPayment: 0,
+              lastTransaction: null
+            };
           }
         });
         
