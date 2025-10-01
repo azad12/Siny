@@ -424,35 +424,89 @@ const SellerTransactions = () => {
             <table className="min-w-full divide-y divide-slate-200">
               <thead className="bg-slate-50">
                 <tr>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Log ID</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Seller</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Type</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Quantity</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Price</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Date</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Source</th>
+                  <th className="px-3 py-3 text-left text-xs font-medium text-slate-500 uppercase">Log ID</th>
+                  <th className="px-3 py-3 text-left text-xs font-medium text-slate-500 uppercase">Seller Name</th>
+                  <th className="px-3 py-3 text-left text-xs font-medium text-slate-500 uppercase">Phone & Address</th>
+                  <th className="px-3 py-3 text-left text-xs font-medium text-slate-500 uppercase">Type</th>
+                  <th className="px-3 py-3 text-left text-xs font-medium text-slate-500 uppercase">Quantity</th>
+                  <th className="px-3 py-3 text-left text-xs font-medium text-slate-500 uppercase">Description</th>
+                  <th className="px-3 py-3 text-left text-xs font-medium text-slate-500 uppercase">Price</th>
+                  <th className="px-3 py-3 text-left text-xs font-medium text-slate-500 uppercase">Date</th>
+                  <th className="px-3 py-3 text-left text-xs font-medium text-slate-500 uppercase">Source</th>
+                  <th className="px-3 py-3 text-left text-xs font-medium text-slate-500 uppercase">Logged By</th>
+                  <th className="px-3 py-3 text-left text-xs font-medium text-slate-500 uppercase">Logged On</th>
+                  <th className="px-3 py-3 text-left text-xs font-medium text-slate-500 uppercase">Actions</th>
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-slate-200">
-                {transactions.map((transaction) => (
-                  <tr
-                    key={transaction.logId}
-                    className="hover:bg-slate-50 cursor-pointer"
-                    onDoubleClick={() => alert(`Edit transaction ${transaction.logId} - Edit modals temporarily disabled`)}
-                  >
-                    <td className="px-4 py-4 text-sm text-slate-900">{transaction.logId}</td>
-                    <td className="px-4 py-4 text-sm text-slate-900">
-                      {transaction.firstName} {transaction.lastName}
+                {isLoading ? (
+                  <tr>
+                    <td colSpan="12" className="px-4 py-8 text-center text-slate-500">
+                      <div className="animate-pulse">Loading transactions...</div>
                     </td>
-                    <td className="px-4 py-4 text-sm text-slate-600">{transaction.type}</td>
-                    <td className="px-4 py-4 text-sm text-slate-600">{transaction.quantity}</td>
-                    <td className="px-4 py-4 text-sm text-slate-600">{formatIndian(transaction.price)}</td>
-                    <td className="px-4 py-4 text-sm text-slate-600">
-                      {new Date(transaction.purchaseDate).toLocaleDateString('en-IN')}
-                    </td>
-                    <td className="px-4 py-4 text-sm text-slate-600">{transaction.leatherSource}</td>
                   </tr>
-                ))}
+                ) : transactions.length === 0 ? (
+                  <tr>
+                    <td colSpan="12" className="px-4 py-8 text-center text-slate-500">
+                      No transactions found. Create your first seller transaction above.
+                    </td>
+                  </tr>
+                ) : (
+                  transactions.map((transaction) => (
+                    <tr
+                      key={transaction.id || transaction.logId}
+                      className="hover:bg-slate-50 cursor-pointer group"
+                      onDoubleClick={() => handleEditTransaction(transaction)}
+                    >
+                      <td className="px-3 py-4 text-sm text-slate-900 font-medium">{transaction.logId}</td>
+                      <td className="px-3 py-4 text-sm text-slate-900">
+                        {transaction.sellerName || `${transaction.firstName} ${transaction.lastName}`}
+                      </td>
+                      <td className="px-3 py-4 text-sm text-slate-600 max-w-xs">
+                        <div className="truncate">{transaction.sellerPhone}</div>
+                        <div className="text-xs text-slate-400 truncate">
+                          {/* Address would come from seller data */}
+                          {registeredSellers.find(s => s.id === transaction.sellerId)?.address || 'N/A'}
+                        </div>
+                      </td>
+                      <td className="px-3 py-4 text-sm text-slate-600">{transaction.type}</td>
+                      <td className="px-3 py-4 text-sm text-slate-600">{transaction.quantity}</td>
+                      <td className="px-3 py-4 text-sm text-slate-600 max-w-xs">
+                        <div className="truncate" title={transaction.description}>
+                          {transaction.description}
+                        </div>
+                      </td>
+                      <td className="px-3 py-4 text-sm text-slate-600 font-medium">{formatIndian(transaction.price)}</td>
+                      <td className="px-3 py-4 text-sm text-slate-600">
+                        {new Date(transaction.purchaseDate).toLocaleDateString('en-IN')}
+                      </td>
+                      <td className="px-3 py-4 text-sm text-slate-600">{transaction.leatherSource}</td>
+                      <td className="px-3 py-4 text-sm text-slate-600">{transaction.loggedBy}</td>
+                      <td className="px-3 py-4 text-sm text-slate-600">
+                        {new Date(transaction.loggedOn).toLocaleDateString('en-IN', {
+                          year: 'numeric',
+                          month: 'short',
+                          day: 'numeric',
+                          hour: '2-digit',
+                          minute: '2-digit'
+                        })}
+                      </td>
+                      <td className="px-3 py-4 text-sm text-slate-600">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleEditTransaction(transaction);
+                          }}
+                          className="opacity-0 group-hover:opacity-100 transition-opacity"
+                        >
+                          <Edit className="w-4 h-4" />
+                        </Button>
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>
