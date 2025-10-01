@@ -24,6 +24,19 @@ const EditBuyerTransactionModal = ({ transaction, isOpen, onClose, onSave }) => 
 
   React.useEffect(() => {
     if (transaction) {
+      // Set all form data when transaction changes
+      setFormData({
+        buyerName: transaction.buyerName || '',
+        leatherType: transaction.type || 'Raw',
+        quantity: transaction.quantity?.toString() || '',
+        categoryA: '',
+        categoryK: '',
+        footMeasurement: '',
+        saleDate: transaction.saleDate ? parseISO(transaction.saleDate) : null,
+        paymentDueDate: transaction.paymentDueDate ? parseISO(transaction.paymentDueDate) : null,
+        totalPrice: transaction.price?.toString() || ''
+      });
+
       // Parse description for categories
       if (transaction.description && transaction.description.includes('{')) {
         const match = transaction.description.match(/\{A:\s*(\d+),\s*K:\s*(\d+)\}/);
