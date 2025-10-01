@@ -253,6 +253,104 @@ class APITester:
                        success and has_summary,
                        f"Status: {status}, Sellers: {data.get('summary', {}).get('uniqueSellers', 'N/A') if isinstance(data, dict) else 'N/A'}")
 
+    def test_user_management_apis(self):
+        """Test user management APIs for RegisterUsers component integration"""
+        print("\n👥 Testing User Management APIs...")
+        
+        # Re-login as admin for testing
+        login_data = TEST_USERS["admin"]
+        success, data, status = self.make_request("POST", "/auth/login", login_data)
+        if success:
+            self.auth_token = data["access_token"]
+        
+        # Test get all users (for RegisterUsers component display)
+        success, data, status = self.make_request("GET", "/users")
+        self.log_result("GET /api/users - Get all registered users", 
+                       success and isinstance(data, list),
+                       f"Status: {status}, Count: {len(data) if isinstance(data, list) else 'N/A'}")
+        
+        # Store initial user count for verification
+        initial_user_count = len(data) if isinstance(data, list) else 0
+        
+        # Test create new user (RegisterUsers component functionality)
+        new_user_data = {
+            "userId": f"test_seller_{int(datetime.now().timestamp())}",
+            "password": "testpass123",
+            "firstName": "Rajesh",
+            "lastName": "Sharma",
+            "role": "Seller",
+            "phone": "9876543210",
+            "email": f"rajesh.test{int(datetime.now().timestamp())}@example.com",
+            "address": "123 Test Street, Mumbai, Maharashtra, India",
+            "accountNumber": "1234567890",
+            "ifscCode": "HDFC0001234"
+        }
+        
+        success, data, status = self.make_request("POST", "/users", new_user_data)
+        created_user_id = None
+        if success and isinstance(data, dict):
+            created_user_id = data.get("id")
+            
+        self.log_result("POST /api/users - Create new user (RegisterUsers)", 
+                       success and created_user_id is not None,
+                       f"Status: {status}, User ID: {created_user_id}, Role: {data.get('role') if isinstance(data, dict) else 'N/A'}")
+        
+        # Test get all users again to verify new user appears
+        success, data, status = self.make_request("GET", "/users")
+        new_user_count = len(data) if isinstance(data, list) else 0
+        user_added = new_user_count > initial_user_count
+        
+        self.log_result("GET /api/users - Verify new user in list", 
+                       success and user_added,
+                       f"Status: {status}, New count: {new_user_count}, Added: {user_added}")
+        
+        # Test get specific user
+        if created_user_id:
+            success, data, status = self.make_request("GET", f"/users/{created_user_id}")
+            self.log_result(f"GET /api/users/{created_user_id} - Get specific user", 
+                           success and data.get("id") == created_user_id,
+                           f"Status: {status}, User: {data.get('firstName', 'N/A')} {data.get('lastName', 'N/A')}")
+        
+        # Test user role filtering (for dropdown population)
+        if success and isinstance(data, list):
+            sellers = [user for user in data if user.get("role") == "Seller"]
+            buyers = [user for user in data if user.get("role") == "Buyer"]
+            self.log_result("User role filtering - Sellers/Buyers separation", 
+                           len(sellers) > 0 or len(buyers) > 0,
+                           f"Sellers: {len(sellers)}, Buyers: {len(buyers)}")
+        
+        # Test duplicate user creation (should fail)
+        success, data, status = self.make_request("POST", "/users", new_user_data)
+        self.log_result("POST /api/users - Duplicate user prevention", 
+                       not success and status == 400,
+                       f"Status: {status}, Expected failure for duplicate userId")
+
+    def test_cross_component_integration(self):
+        """Test data flow between RegisterUsers and other components"""
+        print("\n🔄 Testing Cross-Component Integration...")
+        
+        # Get all users to check for sellers
+        success, data, status = self.make_request("GET", "/users")
+        if success and isinstance(data, list):
+            sellers = [user for user in data if user.get("role") == "Seller"]
+            seller_names = [f"{user.get('firstName', '')} {user.get('lastName', '')}" for user in sellers]
+            
+            self.log_result("RegisterUsers → SellerTransactions integration", 
+                           len(sellers) > 0,
+                           f"Sellers available for dropdown: {len(sellers)} ({', '.join(seller_names[:3])}{'...' if len(seller_names) > 3 else ''})")
+            
+            # Test if seller transactions exist for registered sellers
+            success, trans_data, trans_status = self.make_request("GET", "/sellers/transactions")
+            if success and isinstance(trans_data, list):
+                transaction_sellers = set(trans.get("sellerName") for trans in trans_data)
+                registered_seller_names = set(seller_names)
+                
+                # Check if any registered sellers have transactions
+                sellers_with_transactions = transaction_sellers.intersection(registered_seller_names)
+                self.log_result("Seller data consistency across components", 
+                               len(sellers_with_transactions) > 0,
+                               f"Sellers with transactions: {len(sellers_with_transactions)}")
+
     def test_data_integrity(self):
         """Test data structure and Indian currency formatting"""
         print("\n🔍 Testing Data Integrity & Currency Formatting...")
