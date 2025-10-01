@@ -6,46 +6,75 @@ import { sellerAPI } from '../../../services/api';
 import SellerDetailedStatement from '../modals/SellerDetailedStatement';
 
 const SellerDashboard = () => {
-  const summary = calculateSellerSummary();
+  const [summary, setSummary] = useState({ totalTransactions: 0, totalPayments: 0, remainingPayment: 0 });
+  const [sellerBreakdown, setSellerBreakdown] = useState([]);
   const [selectedSeller, setSelectedSeller] = useState(null);
   const [isStatementModalOpen, setIsStatementModalOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
   
-  // Create breakdown data by combining transactions and payments
-  const sellerBreakdown = mockSellerTransactions.reduce((acc, transaction) => {
-    const sellerId = transaction.sellerId;
-    const sellerName = `${transaction.firstName} ${transaction.lastName}`;
-    
-    if (!acc[sellerId]) {
-      acc[sellerId] = {
-        id: sellerId,
-        name: sellerName,
-        totalTransactions: 0,
-        totalPayments: 0,
-        remainingPayment: 0,
-        lastTransaction: null
-      };
-    }
-    
-    acc[sellerId].totalTransactions += transaction.price;
-    acc[sellerId].lastTransaction = transaction.purchaseDate;
-    
-    return acc;
-  }, {});
-  
-  // Add payments to breakdown
-  mockSellerPayments.forEach(payment => {
-    const sellerId = payment.sellerId;
-    if (sellerBreakdown[sellerId]) {
-      sellerBreakdown[sellerId].totalPayments += payment.paymentMade;
-    }
-  });
-  
-  // Calculate remaining payments
-  Object.values(sellerBreakdown).forEach(seller => {
-    seller.remainingPayment = seller.totalTransactions - seller.totalPayments;
-  });
-  
-  const breakdownArray = Object.values(sellerBreakdown);
+  // Fetch seller data from API
+  useEffect(() => {
+    const fetchSellerData = async () => {
+      try {
+        setIsLoading(true);
+        setError(null);
+        
+        // Fetch dashboard summary and transactions/payments for breakdown
+        const [dashboardData, transactions, payments] = await Promise.all([
+          sellerAPI.getDashboard(),
+          sellerAPI.getTransactions(),
+          sellerAPI.getPayments()
+        ]);
+        
+        setSummary(dashboardData);
+        
+        // Create seller breakdown from transactions and payments
+        const breakdown = {};
+        
+        // Process transactions
+        transactions.forEach(transaction => {
+          const sellerKey = transaction.sellerName;
+          if (!breakdown[sellerKey]) {
+            breakdown[sellerKey] = {
+              id: transaction.sellerId,
+              name: transaction.sellerName,
+              totalTransactions: 0,
+              totalPayments: 0,
+              remainingPayment: 0,
+              lastTransaction: null
+            };
+          }
+          
+          breakdown[sellerKey].totalTransactions += transaction.price;
+          breakdown[sellerKey].lastTransaction = transaction.purchaseDate;
+        });
+        
+        // Process payments
+        payments.forEach(payment => {
+          const sellerKey = payment.sellerName;
+          if (breakdown[sellerKey]) {
+            breakdown[sellerKey].totalPayments += payment.paymentMade;
+          }
+        });
+        
+        // Calculate remaining payments
+        Object.values(breakdown).forEach(seller => {
+          seller.remainingPayment = seller.totalTransactions - seller.totalPayments;
+        });
+        
+        setSellerBreakdown(Object.values(breakdown));
+        
+      } catch (error) {
+        console.error('Error fetching seller data:', error);
+        setError('Failed to load seller data. Please try again.');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchSellerData();
+  }, []);
 
   const handleSellerDoubleClick = (seller) => {
     setSelectedSeller(seller);
