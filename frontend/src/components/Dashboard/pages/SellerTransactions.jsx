@@ -181,12 +181,28 @@ const SellerTransactions = () => {
     setIsEditModalOpen(true);
   };
 
-  const handleSaveEdit = (updatedTransaction) => {
-    setTransactions(prev => prev.map(t => 
-      t.logId === updatedTransaction.logId ? updatedTransaction : t
-    ));
-    setStatus('✅ Transaction updated successfully');
-    setEditingTransaction(null);
+  const handleSaveEdit = async (updatedTransaction) => {
+    try {
+      setIsLoading(true);
+      
+      // Update via API
+      const updated = await sellerAPI.updateTransaction(updatedTransaction.id, updatedTransaction);
+      
+      // Update local state
+      setTransactions(prev => prev.map(t => 
+        t.id === updatedTransaction.id ? updated : t
+      ));
+      
+      setStatus('✅ Transaction updated successfully');
+      setEditingTransaction(null);
+      setIsEditModalOpen(false);
+      
+    } catch (error) {
+      console.error('Error updating transaction:', error);
+      setStatus('❌ Failed to update transaction. Please try again.');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
