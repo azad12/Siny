@@ -269,7 +269,7 @@
   current_focus:
     - "SellerPayment Data Persistence Fix"
   stuck_tasks:
-    - "SellerPayment Edit Modal Implementation"
+    - "SellerPayment Data Persistence Fix"
   test_all: false
   test_priority: "stuck_first"
 
