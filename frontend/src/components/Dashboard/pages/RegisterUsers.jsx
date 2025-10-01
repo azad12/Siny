@@ -49,9 +49,32 @@ const RegisterUsers = () => {
     ifscCode: ''
   });
   const [status, setStatus] = useState('');
-  const [users, setUsers] = useState(mockUsers);
+  const [users, setUsers] = useState([]);
   const [editingUser, setEditingUser] = useState(null);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState(null);
+
+  // Fetch users from API on component mount
+  useEffect(() => {
+    const fetchUsers = async () => {
+      try {
+        setIsLoading(true);
+        setError(null);
+        
+        const fetchedUsers = await userAPI.getAllUsers();
+        setUsers(fetchedUsers);
+        
+      } catch (error) {
+        console.error('Error fetching users:', error);
+        setError('Failed to load users. Please try again.');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchUsers();
+  }, []);
 
   const handleInputChange = (field, value) => {
     setFormData(prev => {
