@@ -38,7 +38,8 @@ async def login_user(user_credentials: UserLogin) -> Dict[str, Any]:
         expires_delta=access_token_expires
     )
     
-    return {
+    # Create response with user data
+    response_data = {
         "access_token": access_token,
         "token_type": "bearer",
         "user": {
@@ -51,6 +52,9 @@ async def login_user(user_credentials: UserLogin) -> Dict[str, Any]:
             "email": user["email"]
         }
     }
+    
+    print(f"Login response: {response_data}")  # Debug logging
+    return response_data
 
 @router.get("/me", response_model=UserResponse)
 async def get_current_user_info(user_id: str) -> UserResponse:
