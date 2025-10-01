@@ -1,14 +1,22 @@
-import React, { useState } from 'react';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '../../ui/dialog';
+import React, { useState, useEffect } from 'react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../ui/dialog';
 import { Button } from '../../ui/button';
 import { Input } from '../../ui/input';
 import { Label } from '../../ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../ui/select';
 import { Calendar } from '../../ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '../../ui/popover';
+import { Textarea } from '../../ui/textarea';
 import { CalendarIcon } from 'lucide-react';
-import { leatherSources } from '../../../mockData';
 import { format, parseISO } from 'date-fns';
+
+const leatherSources = [
+  'Siwan Merchant',
+  'Kolkata Merchant',
+  'Siwan Dehat',
+  'Siwan Local Chik',
+  'Siwan Godown'
+];
 
 const EditSellerTransactionModal = ({ transaction, isOpen, onClose, onSave }) => {
   const [formData, setFormData] = useState({
