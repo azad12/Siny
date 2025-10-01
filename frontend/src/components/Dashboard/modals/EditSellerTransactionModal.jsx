@@ -85,7 +85,8 @@ const EditSellerTransactionModal = ({ transaction, isOpen, onClose, onSave }) =>
       setIsLoading(true);
 
       const updatedTransaction = {
-        ...transaction,
+        logId: transaction.logId, // Include logId for API identification
+        sellerId: transaction.sellerId,
         sellerName: formData.sellerName,
         sellerPhone: formData.sellerPhone,
         type: formData.type,
@@ -94,8 +95,8 @@ const EditSellerTransactionModal = ({ transaction, isOpen, onClose, onSave }) =>
         price: parseFloat(formData.price),
         leatherSource: formData.leatherSource,
         purchaseDate: formData.purchaseDate ? format(formData.purchaseDate, 'yyyy-MM-dd') : transaction.purchaseDate,
-        editReason: formData.editReason,
-        updatedOn: new Date().toISOString()
+        loggedBy: transaction.loggedBy || 'Current User',
+        editReason: formData.editReason
       };
 
       await onSave(updatedTransaction);
