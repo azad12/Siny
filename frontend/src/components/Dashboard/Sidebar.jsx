@@ -365,6 +365,14 @@ const Sidebar = ({ currentTab, onTabChange, onLogout, isOpen, onToggle, userRole
               onClick={() => handleItemClick('register')}
             />
 
+            {/* Database Admin */}
+            <MenuItem
+              icon={Database}
+              label="Database Admin"
+              isActive={currentTab === 'database_admin'}
+              onClick={() => handleItemClick('database_admin')}
+            />
+
             {/* Analytics */}
             <MenuItem
               icon={TrendingUp}
