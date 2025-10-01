@@ -36,51 +36,62 @@ const SellerDetailedStatement = ({ seller, isOpen, onClose }) => {
 
   if (!seller) return null;
 
-  // Create chronological statement entries
-  const statementEntries = [];
+  // Loading state
+  if (isLoading) {
+    return (
+      <Dialog open={isOpen} onOpenChange={onClose}>
+        <DialogContent className="max-w-7xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Building2 className="w-6 h-6 text-blue-500" />
+              Loading Statement - {seller.name}
+            </DialogTitle>
+          </DialogHeader>
+          
+          <div className="space-y-6 p-6">
+            <div className="animate-pulse">
+              <div className="h-4 bg-slate-200 rounded w-3/4 mb-2"></div>
+              <div className="h-8 bg-slate-200 rounded w-1/2 mb-4"></div>
+              <div className="space-y-3">
+                {[1, 2, 3, 4, 5].map(i => (
+                  <div key={i} className="h-4 bg-slate-200 rounded"></div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+    );
+  }
 
-  // Add transactions as debits (we owe them money)
-  sellerTransactions.forEach(transaction => {
-    statementEntries.push({
-      date: new Date(transaction.purchaseDate),
-      dateStr: transaction.purchaseDate,
-      type: 'Transaction',
-      description: `Purchase - ${transaction.type} Leather (Qty: ${transaction.quantity}) - ${transaction.description}`,
-      reference: transaction.logId,
-      debit: transaction.price,
-      credit: 0,
-      source: transaction.leatherSource,
-      leatherType: transaction.type
-    });
-  });
+  // Error state
+  if (error) {
+    return (
+      <Dialog open={isOpen} onOpenChange={onClose}>
+        <DialogContent className="max-w-7xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Building2 className="w-6 h-6 text-blue-500" />
+              Account Statement - {seller.name}
+            </DialogTitle>
+          </DialogHeader>
+          
+          <div className="space-y-6 p-6">
+            <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+              <div className="flex items-center space-x-2">
+                <AlertCircle className="w-5 h-5 text-red-600" />
+                <span className="text-red-700">{error}</span>
+              </div>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+    );
+  }
 
-  // Add payments as credits (reduces what we owe)
-  sellerPayments.forEach(payment => {
-    statementEntries.push({
-      date: new Date(payment.date),
-      dateStr: payment.date,
-      type: 'Payment',
-      description: `Payment Made - ${payment.leatherType} Leather${payment.assocMonth ? ` (${format(new Date(payment.assocMonth), 'MMM yyyy')})` : ''}`,
-      reference: payment.logId,
-      debit: 0,
-      credit: payment.paymentMade,
-      leatherType: payment.leatherType
-    });
-  });
+  if (!statementData) return null;
 
-  // Sort entries by date (oldest first)
-  statementEntries.sort((a, b) => a.date - b.date);
-
-  // Calculate running balance
-  let runningBalance = 0;
-  statementEntries.forEach(entry => {
-    runningBalance += entry.debit - entry.credit;
-    entry.balance = runningBalance;
-  });
-
-  const totalDebits = statementEntries.reduce((sum, entry) => sum + entry.debit, 0);
-  const totalCredits = statementEntries.reduce((sum, entry) => sum + entry.credit, 0);
-  const finalBalance = totalDebits - totalCredits;
+  const { summary, statement } = statementData;
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
