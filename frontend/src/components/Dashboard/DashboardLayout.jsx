@@ -132,6 +132,7 @@ const DashboardLayout = ({ user }) => {
       'closed_expenses': 'Closed Expenses',
       'open_expenses': 'Open Expenses',
       'register': 'Register Users',
+      'database_admin': 'Database Administration',
       'expenses_analytics': 'Expenses Analytics',
       'purchase_analytics': 'Seller Purchase Analytics',
       'lender_transactions': 'Money Lent',
