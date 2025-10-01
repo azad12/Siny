@@ -140,7 +140,10 @@ const EditSellerTransactionModal = ({ transaction, isOpen, onClose, onSave }) =>
                   id="sellerPhone"
                   value={formData.sellerPhone}
                   onChange={(e) => handleInputChange('sellerPhone', e.target.value)}
+                  disabled
+                  className="bg-slate-50"
                 />
+                <p className="text-xs text-slate-500 mt-1">Phone number is linked to registered seller and cannot be changed</p>
               </div>
 
               <div>
