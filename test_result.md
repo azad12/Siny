@@ -310,7 +310,7 @@
     implemented: true
     working: false
     file: "SellerPayment.jsx, EditSellerPaymentModal.jsx, backend/routes/sellers.py"
-    stuck_count: 1
+    stuck_count: 2
     priority: "high"
     needs_retesting: false
     status_history:
@@ -320,6 +320,9 @@
         - working: false
           agent: "testing"
           comment: "❌ CRITICAL PERSISTENCE ISSUE CONFIRMED! Comprehensive testing reveals payment edits are still NOT persisting across navigation. ROOT CAUSE IDENTIFIED: API call failing with 404 error - '/api/sellers/payments/undefined' indicates payment.logId is undefined when passed to sellerAPI.updatePayment(). TECHNICAL FINDINGS: 1) Edit modal opens correctly via double-click ✅ 2) Form validation working (edit reason required) ✅ 3) Payment amount can be changed in modal ✅ 4) API call fails with 404 - payment ID is undefined ❌ 5) Changes not visible in table after save ❌ 6) No persistence after navigation ❌ 7) Error message displayed: 'Failed to update payment. Please try again.' ❌ CONSOLE ERRORS: 'Failed to load resource: the server responded with a status of 404 () at /api/sellers/payments/undefined' and 'Error updating payment: AxiosError'. The issue is in the EditSellerPaymentModal.jsx - it's not correctly passing the payment.logId to the API call. The handleSaveEdit function in SellerPayment.jsx receives updatedPayment but the logId may not be properly set."
+        - working: false
+          agent: "testing"
+          comment: "❌ CRITICAL RETEST AFTER LOGID FIX - ISSUE STILL EXISTS! Comprehensive testing reveals a NEW ROOT CAUSE: Modal overlay blocking UI interactions prevents save operation from completing. TECHNICAL FINDINGS: 1) Edit modal opens correctly via double-click ✅ 2) Form fields can be edited (amount, edit reason) ✅ 3) LogId fix appears implemented (line 172: paymentId = updatedPayment.logId || editingPayment.logId) ✅ 4) CRITICAL ISSUE: Modal overlay blocks 'Update Payment' button clicks ❌ 5) Save operation never triggers due to UI interaction failure ❌ 6) No PUT API calls to /api/sellers/payments detected ❌ 7) No undefined API calls detected (because no API calls made) ❌ PLAYWRIGHT ERRORS: 'div data-state=open aria-hidden=true class=fixed inset-0 z-50 bg-black/80 intercepts pointer events' - modal overlay prevents button interactions. The logId fix may be correct, but cannot be verified due to UI interaction blocking the save operation. URGENT: Fix modal overlay z-index or interaction issues to allow save button to be clicked."
 
   - task: "BuyerTransactions Dropdown Implementation"
     implemented: true
