@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { DollarSign, CreditCard, AlertCircle, Info } from 'lucide-react';
 import ValueBox from '../ValueBox';
 import { formatIndian, lenderAPI } from '../../../services/api';
+import LenderDetailedStatement from '../modals/LenderDetailedStatement';
 
 const LenderSummary = () => {
   const [summary, setSummary] = useState({
