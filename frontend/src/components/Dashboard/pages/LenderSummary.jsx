@@ -33,8 +33,8 @@ const LenderSummary = () => {
         setPayments(paymentsData);
 
         // Calculate summary totals
-        const totalAmountLent = transactions.reduce((sum, t) => sum + (t.amountLent || 0), 0);
-        const totalPayments = payments.reduce((sum, p) => sum + (p.paymentMade || 0), 0);
+        const totalAmountLent = transactionsData.reduce((sum, t) => sum + (t.amountLent || 0), 0);
+        const totalPayments = paymentsData.reduce((sum, p) => sum + (p.paymentMade || 0), 0);
         const totalRemaining = totalAmountLent - totalPayments;
 
         setSummary({
