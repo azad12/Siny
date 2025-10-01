@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button } from '../../ui/button';
 import { Input } from '../../ui/input';
 import { Label } from '../../ui/label';
@@ -6,15 +6,26 @@ import { Card, CardContent, CardHeader, CardTitle } from '../../ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../ui/select';
 import { Calendar } from '../../ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '../../ui/popover';
-import { CalendarIcon, Info } from 'lucide-react';
-import { mockSellerTransactions, leatherSources, formatIndian, generateLogId } from '../../../mockData';
+import { CalendarIcon, Info, AlertCircle, Edit } from 'lucide-react';
+import { formatIndian, sellerAPI, userAPI } from '../../../services/api';
 import { format } from 'date-fns';
-// import EditSellerTransactionModal from '../modals/EditSellerTransactionModal';
+import EditSellerTransactionModal from '../modals/EditSellerTransactionModal';
+
+// Leather sources from original mockData
+const leatherSources = [
+  'Siwan Merchant',
+  'Kolkata Merchant',
+  'Siwan Dehat',
+  'Siwan Local Chik',
+  'Siwan Godown'
+];
 
 const SellerTransactions = () => {
   const [formData, setFormData] = useState({
+    sellerId: '',
     sellerName: '',
     sellerPhone: '',
+    sellerAddress: '',
     leatherType: 'Raw',
     quantity: '',
     categoryA: '',
@@ -25,9 +36,12 @@ const SellerTransactions = () => {
     totalPrice: ''
   });
   const [status, setStatus] = useState('');
-  const [transactions, setTransactions] = useState(mockSellerTransactions);
+  const [transactions, setTransactions] = useState([]);
+  const [registeredSellers, setRegisteredSellers] = useState([]);
   const [editingTransaction, setEditingTransaction] = useState(null);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState(null);
 
   const handleInputChange = (field, value) => {
     setFormData(prev => ({
