@@ -325,7 +325,7 @@ const BuyerPayment = () => {
                   <tr
                     key={payment.logId}
                     className="hover:bg-slate-50 cursor-pointer"
-                    onDoubleClick={() => alert(`Edit payment ${payment.logId}`)}
+                    onDoubleClick={() => handleEditPayment(payment)}
                   >
                     <td className="px-3 py-4 text-sm text-slate-900 font-medium">{payment.logId}</td>
                     <td className="px-3 py-4 text-sm text-slate-900">
