@@ -175,8 +175,8 @@ async def update_seller_payment(payment_id: str, payment_update: SellerPaymentCr
 
 @router.delete("/payments/{payment_id}")
 async def delete_seller_payment(payment_id: str):
-    """Delete a seller payment"""
-    result = await seller_payments_collection.delete_one({"id": payment_id})
+    """Delete a seller payment by logId"""
+    result = await seller_payments_collection.delete_one({"logId": payment_id})
     
     if result.deleted_count == 0:
         raise HTTPException(
