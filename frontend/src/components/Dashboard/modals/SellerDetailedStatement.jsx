@@ -153,7 +153,7 @@ const SellerDetailedStatement = ({ seller, isOpen, onClose }) => {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              {statementEntries.length > 0 ? (
+              {statement && statement.length > 0 ? (
                 <div className="overflow-x-auto">
                   <table className="min-w-full divide-y divide-slate-200">
                     <thead className="bg-slate-50">
