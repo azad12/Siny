@@ -1,23 +1,40 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../ui/dialog';
 import { Badge } from '../../ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '../../ui/card';
-import { Building2, CreditCard, FileText, Calendar } from 'lucide-react';
-import { mockSellerTransactions, mockSellerPayments, formatIndian } from '../../../mockData';
+import { Building2, CreditCard, FileText, Calendar, AlertCircle } from 'lucide-react';
+import { formatIndian, sellerAPI } from '../../../services/api';
 import { format, parseISO } from 'date-fns';
 
 const SellerDetailedStatement = ({ seller, isOpen, onClose }) => {
+  const [statementData, setStatementData] = useState(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState(null);
+
+  // Fetch detailed statement data from API
+  useEffect(() => {
+    const fetchStatementData = async () => {
+      if (!seller || !isOpen) return;
+
+      try {
+        setIsLoading(true);
+        setError(null);
+        
+        const data = await sellerAPI.getDetailedStatement(seller.name);
+        setStatementData(data);
+        
+      } catch (error) {
+        console.error('Error fetching seller statement:', error);
+        setError('Failed to load statement data. Please try again.');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchStatementData();
+  }, [seller, isOpen]);
+
   if (!seller) return null;
-
-  // Get all transactions for this seller
-  const sellerTransactions = mockSellerTransactions.filter(t => 
-    `${t.firstName} ${t.lastName}` === seller.name
-  );
-
-  // Get all payments for this seller
-  const sellerPayments = mockSellerPayments.filter(p => 
-    `${p.firstName} ${p.lastName}` === seller.name
-  );
 
   // Create chronological statement entries
   const statementEntries = [];
