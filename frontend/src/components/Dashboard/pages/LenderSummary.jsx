@@ -24,10 +24,13 @@ const LenderSummary = () => {
         setIsLoading(true);
         setError(null);
 
-        const [transactions, payments] = await Promise.all([
+        const [transactionsData, paymentsData] = await Promise.all([
           lenderAPI.getTransactions(),
           lenderAPI.getPayments()
         ]);
+
+        setTransactions(transactionsData);
+        setPayments(paymentsData);
 
         // Calculate summary totals
         const totalAmountLent = transactions.reduce((sum, t) => sum + (t.amountLent || 0), 0);
