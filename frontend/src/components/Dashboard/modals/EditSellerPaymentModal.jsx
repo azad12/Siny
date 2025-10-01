@@ -63,6 +63,8 @@ const EditSellerPaymentModal = ({ payment, isOpen, onClose, onSave }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     
+    console.log('EditSellerPaymentModal: Form submitted', { payment, formData });
+    
     if (!formData.editReason.trim()) {
       alert('Please provide a reason for editing this payment.');
       return;
@@ -88,6 +90,7 @@ const EditSellerPaymentModal = ({ payment, isOpen, onClose, onSave }) => {
         editReason: formData.editReason
       };
 
+      console.log('EditSellerPaymentModal: Calling onSave with:', updatedPayment);
       await onSave(updatedPayment);
       onClose();
       
