@@ -267,10 +267,10 @@
 
 ## test_plan:
   current_focus:
-    - "BuyerDashboard API Integration Testing"
-    - "BuyerPayment Enhanced Functionality Testing"
+    - "BuyerDashboard Consolidation Fix"
   stuck_tasks:
     - "SellerPayment Data Persistence Fix"
+    - "BuyerDashboard Consolidation Fix"
   test_all: false
   test_priority: "high_first"
 
