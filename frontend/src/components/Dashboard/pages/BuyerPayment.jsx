@@ -84,11 +84,11 @@ const BuyerPayment = () => {
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     
     // Validation
-    if (!formData.buyerName || !formData.paymentAmount || !formData.paymentDate) {
+    if (!formData.buyerId || !formData.paymentAmount || !formData.paymentDate) {
       setStatus('❌ Please fill all required fields');
       return;
     }
@@ -98,28 +98,42 @@ const BuyerPayment = () => {
       return;
     }
 
-    // Create new payment
-    const newPayment = {
-      logId: generateLogId('BPP'),
-      buyerId: `B${Date.now()}`,
-      firstName: formData.buyerName.split(' ')[0] || '',
-      lastName: formData.buyerName.split(' ')[1] || '',
-      paymentMade: parseFloat(formData.paymentAmount),
-      date: format(formData.paymentDate, 'yyyy-MM-dd'),
-      loggedBy: 'Current User',
-      loggedOn: new Date().toISOString()
-    };
+    try {
+      setIsLoading(true);
+      setStatus('');
 
-    setPayments([newPayment, ...payments]);
-    setStatus('✅ Buyer payment logged successfully');
-    
-    // Reset form
-    setFormData({
-      buyerName: '',
-      buyerPhone: '',
-      paymentAmount: '',
-      paymentDate: null
-    });
+      // Create payment data for API
+      const paymentData = {
+        buyerId: formData.buyerId,
+        buyerName: formData.buyerName,
+        paymentMade: parseFloat(formData.paymentAmount),
+        date: format(formData.paymentDate, 'yyyy-MM-dd'),
+        loggedBy: 'Current User'
+      };
+
+      // Create payment via API
+      const newPayment = await buyerAPI.createPayment(paymentData);
+      
+      // Add to local state
+      setPayments([newPayment, ...payments]);
+      setStatus('✅ Buyer payment logged successfully');
+      
+      // Reset form
+      setFormData({
+        buyerId: '',
+        buyerName: '',
+        buyerPhone: '',
+        buyerAddress: '',
+        paymentAmount: '',
+        paymentDate: null
+      });
+
+    } catch (error) {
+      console.error('Error creating payment:', error);
+      setStatus('❌ Failed to create payment. Please try again.');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
