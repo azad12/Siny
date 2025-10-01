@@ -81,6 +81,29 @@ const SellerPayment = () => {
     }));
   };
 
+  // Handle seller selection and auto-populate phone & address
+  const handleSellerSelection = (sellerId) => {
+    const selectedSeller = registeredSellers.find(seller => seller.id === sellerId);
+    
+    if (selectedSeller) {
+      setFormData(prev => ({
+        ...prev,
+        sellerId: sellerId,
+        sellerName: `${selectedSeller.firstName} ${selectedSeller.lastName}`,
+        sellerPhone: selectedSeller.phone,
+        sellerAddress: selectedSeller.address
+      }));
+    } else {
+      setFormData(prev => ({
+        ...prev,
+        sellerId: '',
+        sellerName: '',
+        sellerPhone: '',
+        sellerAddress: ''
+      }));
+    }
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
     
