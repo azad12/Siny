@@ -227,6 +227,18 @@ const LenderSummary = () => {
           </table>
         </div>
       </div>
+
+      {/* Detailed Statement Modal */}
+      <LenderDetailedStatement
+        lender={selectedLender}
+        isOpen={isStatementModalOpen}
+        transactions={transactions}
+        payments={payments}
+        onClose={() => {
+          setIsStatementModalOpen(false);
+          setSelectedLender(null);
+        }}
+      />
     </div>
   );
 };
