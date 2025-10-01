@@ -168,10 +168,10 @@ const SellerDetailedStatement = ({ seller, isOpen, onClose }) => {
                       </tr>
                     </thead>
                     <tbody className="bg-white divide-y divide-slate-200">
-                      {statementEntries.map((entry, index) => (
+                      {statement.map((entry, index) => (
                         <tr key={`${entry.reference}-${index}`} className="hover:bg-slate-50">
                           <td className="px-4 py-4 text-sm text-slate-700 font-medium">
-                            {format(entry.date, 'dd/MM/yyyy')}
+                            {new Date(entry.date).toLocaleDateString('en-IN')}
                           </td>
                           <td className="px-4 py-4 text-sm text-slate-600">
                             {entry.reference}
@@ -223,15 +223,15 @@ const SellerDetailedStatement = ({ seller, isOpen, onClose }) => {
                           <strong>TOTALS:</strong>
                         </td>
                         <td className="px-4 py-3 text-right text-red-600 font-bold">
-                          {formatIndian(totalDebits)}
+                          {formatIndian(summary.totalPurchases)}
                         </td>
                         <td className="px-4 py-3 text-right text-green-600 font-bold">
-                          {formatIndian(totalCredits)}
+                          {formatIndian(summary.totalPayments)}
                         </td>
-                        <td className={`px-4 py-3 text-right font-bold ${finalBalance > 0 ? 'text-red-600' : finalBalance < 0 ? 'text-green-600' : 'text-slate-600'}`}>
-                          {formatIndian(Math.abs(finalBalance))}
-                          {finalBalance > 0 && <span className="text-xs ml-1">Dr</span>}
-                          {finalBalance < 0 && <span className="text-xs ml-1">Cr</span>}
+                        <td className={`px-4 py-3 text-right font-bold ${summary.outstandingBalance > 0 ? 'text-red-600' : summary.outstandingBalance < 0 ? 'text-green-600' : 'text-slate-600'}`}>
+                          {formatIndian(Math.abs(summary.outstandingBalance))}
+                          {summary.outstandingBalance > 0 && <span className="text-xs ml-1">Dr</span>}
+                          {summary.outstandingBalance < 0 && <span className="text-xs ml-1">Cr</span>}
                         </td>
                       </tr>
                     </tfoot>
