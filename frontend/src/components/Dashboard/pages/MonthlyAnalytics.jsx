@@ -1,17 +1,9 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '../../ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../ui/select';
 import { Label } from '../../ui/label';
-import { TrendingUp, TrendingDown, BarChart3, PieChart, Calendar } from 'lucide-react';
-import { 
-  mockSellerTransactions, 
-  mockSellerPayments, 
-  mockBuyerTransactions, 
-  mockBuyerPayments,
-  mockExpenses,
-  mockOpenExpenses,
-  formatIndian 
-} from '../../../mockData';
+import { TrendingUp, TrendingDown, BarChart3, PieChart, Calendar, AlertCircle } from 'lucide-react';
+import { formatIndian, sellerAPI, buyerAPI } from '../../../services/api';
 import { format } from 'date-fns';
 import ValueBox from '../ValueBox';
 
