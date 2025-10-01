@@ -430,7 +430,7 @@ const BuyerTransactions = () => {
                   >
                     <td className="px-4 py-4 text-sm text-slate-900">{transaction.logId}</td>
                     <td className="px-4 py-4 text-sm text-slate-900">
-                      {transaction.firstName} {transaction.lastName}
+                      {transaction.buyerName}
                     </td>
                     <td className="px-4 py-4 text-sm text-slate-600">{transaction.type}</td>
                     <td className="px-4 py-4 text-sm text-slate-600">{transaction.quantity}</td>
