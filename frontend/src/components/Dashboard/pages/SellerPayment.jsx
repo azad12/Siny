@@ -163,12 +163,30 @@ const SellerPayment = () => {
     setIsEditModalOpen(true);
   };
 
-  const handleSaveEdit = (updatedPayment) => {
-    setPayments(prev => prev.map(p => 
-      p.logId === updatedPayment.logId ? updatedPayment : p
-    ));
-    setStatus('✅ Payment updated successfully');
-    setEditingPayment(null);
+  const handleSaveEdit = async (updatedPayment) => {
+    try {
+      setIsLoading(true);
+      setStatus('');
+
+      // Update payment in backend via API
+      const savedPayment = await sellerAPI.updatePayment(updatedPayment.logId, updatedPayment);
+      
+      // Update local state with the response from backend
+      setPayments(prev => prev.map(p => 
+        p.logId === savedPayment.logId ? savedPayment : p
+      ));
+      
+      setStatus('✅ Payment updated successfully and saved to database');
+      setEditingPayment(null);
+      
+    } catch (error) {
+      console.error('Error updating payment:', error);
+      setStatus('❌ Failed to update payment. Please try again.');
+      
+      // Don't close modal if there was an error, so user can retry
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
