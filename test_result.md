@@ -267,7 +267,7 @@
 
 ## test_plan:
   current_focus:
-    - "SellerPayment Table Column Enhancement"
+    - "BuyerTransactions Comprehensive Testing"
   stuck_tasks:
     - "SellerPayment Data Persistence Fix"
   test_all: false
