@@ -139,6 +139,40 @@ const BuyerPayment = () => {
     }
   };
 
+  const handleEditPayment = (payment) => {
+    setEditingPayment(payment);
+    setIsEditModalOpen(true);
+  };
+
+  const handleSaveEdit = async (updatedPayment) => {
+    try {
+      setIsLoading(true);
+      setStatus('');
+
+      // Update payment in backend via API (use editingPayment.logId since modal might not include it)
+      const paymentId = updatedPayment.logId || editingPayment.logId;
+      console.log('BuyerPayment: handleSaveEdit called', { paymentId, updatedPayment, editingPayment });
+      
+      const savedPayment = await buyerAPI.updatePayment(paymentId, updatedPayment);
+      
+      // Update local state with the response from backend
+      setPayments(prev => prev.map(p => 
+        p.logId === savedPayment.logId ? savedPayment : p
+      ));
+      
+      setStatus('✅ Payment updated successfully and saved to database');
+      setEditingPayment(null);
+      
+    } catch (error) {
+      console.error('Error updating payment:', error);
+      setStatus('❌ Failed to update payment. Please try again.');
+      
+      // Don't close modal if there was an error, so user can retry
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <Card>
