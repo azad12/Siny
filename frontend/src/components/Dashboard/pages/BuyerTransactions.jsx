@@ -192,22 +192,48 @@ const BuyerTransactions = () => {
               <div className="space-y-4">
                 <div>
                   <Label htmlFor="buyerName">Buyer Name</Label>
-                  <Input
-                    id="buyerName"
-                    value={formData.buyerName}
-                    onChange={(e) => handleInputChange('buyerName', e.target.value)}
-                    placeholder="Enter buyer name"
-                    required
-                  />
+                  {isLoading ? (
+                    <div className="flex items-center justify-center p-2 border rounded-md bg-gray-50">
+                      <div className="text-sm text-gray-600">Loading buyers...</div>
+                    </div>
+                  ) : error ? (
+                    <div className="flex items-center p-2 border rounded-md bg-red-50 text-red-600">
+                      <AlertCircle className="w-4 h-4 mr-2" />
+                      <span className="text-sm">{error}</span>
+                    </div>
+                  ) : (
+                    <Select 
+                      value={formData.buyerId} 
+                      onValueChange={handleBuyerSelection}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select a registered buyer" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {registeredBuyers.length === 0 ? (
+                          <SelectItem value="" disabled>
+                            No registered buyers found
+                          </SelectItem>
+                        ) : (
+                          registeredBuyers.map((buyer) => (
+                            <SelectItem key={buyer.id} value={buyer.id}>
+                              {buyer.firstName} {buyer.lastName}
+                            </SelectItem>
+                          ))
+                        )}
+                      </SelectContent>
+                    </Select>
+                  )}
                 </div>
 
                 <div>
                   <Label htmlFor="buyerPhone">Phone & Address</Label>
                   <Input
                     id="buyerPhone"
-                    value={formData.buyerPhone}
-                    onChange={(e) => handleInputChange('buyerPhone', e.target.value)}
-                    placeholder="Enter phone & address"
+                    value={`${formData.buyerPhone}${formData.buyerAddress ? ` | ${formData.buyerAddress}` : ''}`}
+                    placeholder="Auto-populated when buyer is selected"
+                    readOnly
+                    className="bg-gray-50 text-gray-700"
                   />
                 </div>
 
