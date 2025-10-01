@@ -4,9 +4,10 @@ import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { AlertCircle } from 'lucide-react';
-import { mockUsers } from '../mockData';
+import { useAuth } from '../contexts/AuthContext';
 
-const Login = ({ onLogin }) => {
+const Login = () => {
+  const { login, isLoading: authLoading } = useAuth();
   const [credentials, setCredentials] = useState({
     userId: '',
     password: ''
@@ -19,19 +20,19 @@ const Login = ({ onLogin }) => {
     setIsLoading(true);
     setError('');
 
-    // Simulate API call delay
-    setTimeout(() => {
-      const user = mockUsers.find(
-        u => u.userId === credentials.userId && u.password === credentials.password
-      );
-
-      if (user) {
-        onLogin(user);
-      } else {
-        setError('❌ Invalid credentials. Please try again.');
+    try {
+      const result = await login(credentials);
+      
+      if (!result.success) {
+        setError(result.error || 'Login failed. Please try again.');
       }
+      // If successful, AuthContext will handle the state update and navigation
+    } catch (error) {
+      console.error('Login error:', error);
+      setError('Login failed. Please check your connection and try again.');
+    } finally {
       setIsLoading(false);
-    }, 500);
+    }
   };
 
   const handleChange = (e) => {
