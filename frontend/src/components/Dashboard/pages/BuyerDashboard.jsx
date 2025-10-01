@@ -206,7 +206,8 @@ const BuyerDashboard = () => {
                     {buyer.lastTransaction ? new Date(buyer.lastTransaction).toLocaleDateString('en-IN') : 'N/A'}
                   </td>
                 </tr>
-              ))}
+                ))
+              )}
             </tbody>
           </table>
         </div>
