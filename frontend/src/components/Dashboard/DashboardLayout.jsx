@@ -16,6 +16,7 @@ import BuyerPayment from './pages/BuyerPayment';
 import ClosedExpenses from './pages/ClosedExpenses';
 import OpenExpenses from './pages/OpenExpenses';
 import RegisterUsers from './pages/RegisterUsers';
+import DatabaseAdmin from './pages/DatabaseAdmin';
 import ExpensesAnalytics from './pages/ExpensesAnalytics';
 import PurchaseAnalytics from './pages/PurchaseAnalytics';
 import BuyerPurchaseAnalytics from './pages/BuyerPurchaseAnalytics';
