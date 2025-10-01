@@ -184,16 +184,20 @@ const SellerTransactions = () => {
   const handleSaveEdit = async (updatedTransaction) => {
     try {
       setIsLoading(true);
+      setStatus('');
       
-      // Update via API
-      const updated = await sellerAPI.updateTransaction(updatedTransaction.id, updatedTransaction);
+      // Update via API using logId (updated backend to use logId instead of id)
+      const transactionId = updatedTransaction.logId || editingTransaction.logId;
+      console.log('SellerTransactions: handleSaveEdit called', { transactionId, updatedTransaction, editingTransaction });
       
-      // Update local state
+      const updated = await sellerAPI.updateTransaction(transactionId, updatedTransaction);
+      
+      // Update local state using logId for matching
       setTransactions(prev => prev.map(t => 
-        t.id === updatedTransaction.id ? updated : t
+        t.logId === updated.logId ? updated : t
       ));
       
-      setStatus('✅ Transaction updated successfully');
+      setStatus('✅ Transaction updated successfully and saved to database');
       setEditingTransaction(null);
       setIsEditModalOpen(false);
       
