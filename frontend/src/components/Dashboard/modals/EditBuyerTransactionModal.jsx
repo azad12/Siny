@@ -11,7 +11,7 @@ import { format, parseISO } from 'date-fns';
 
 const EditBuyerTransactionModal = ({ transaction, isOpen, onClose, onSave }) => {
   const [formData, setFormData] = useState({
-    buyerName: `${transaction?.firstName || ''} ${transaction?.lastName || ''}`.trim(),
+    buyerName: transaction?.buyerName || '',
     leatherType: transaction?.type || 'Raw',
     quantity: transaction?.quantity?.toString() || '',
     categoryA: '',
