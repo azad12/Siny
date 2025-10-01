@@ -201,7 +201,7 @@ class IntegrationTester:
             # Verify running balance calculation
             if statement_entries:
                 first_entry = statement_entries[0]
-                has_balance = "runningBalance" in first_entry
+                has_balance = "balance" in first_entry
                 self.log_result("Seller Statement - Running Balance Calculation", 
                                has_balance,
                                f"Entries include running balance: {has_balance}")
