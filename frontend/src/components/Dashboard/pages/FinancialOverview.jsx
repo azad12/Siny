@@ -4,7 +4,76 @@ import ValueBox from '../ValueBox';
 import { sellerAPI, buyerAPI } from '../../../services/api';
 
 const FinancialOverview = () => {
-  const overview = calculateFinancialOverview();
+  const [overview, setOverview] = useState({
+    buyerRevenue: 0,
+    sellerPayments: 0,
+    lenderRemaining: 0,
+    expenses: 0,
+    totalCashInHand: 0,
+    // Payable amounts
+    sellerRemaining: 0,
+    buyerRemaining: 0,
+    totalPayable: 0
+  });
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const fetchFinancialData = async () => {
+      try {
+        setIsLoading(true);
+        setError(null);
+
+        // Fetch data from all relevant APIs
+        const [
+          sellerTransactions,
+          sellerPayments,
+          buyerTransactions,
+          buyerPayments
+        ] = await Promise.all([
+          sellerAPI.getTransactions(),
+          sellerAPI.getPayments(),
+          buyerAPI.getTransactions(),
+          buyerAPI.getPayments()
+        ]);
+
+        // Calculate totals
+        const buyerRevenue = buyerTransactions.reduce((sum, t) => sum + (t.price || 0), 0);
+        const totalSellerPayments = sellerPayments.reduce((sum, p) => sum + (p.paymentMade || 0), 0);
+        const totalBuyerPayments = buyerPayments.reduce((sum, p) => sum + (p.paymentMade || 0), 0);
+        const totalSellerTransactions = sellerTransactions.reduce((sum, t) => sum + (t.price || 0), 0);
+
+        // Calculate remaining amounts
+        const sellerRemaining = totalSellerTransactions - totalSellerPayments;
+        const buyerRemaining = buyerRevenue - totalBuyerPayments;
+
+        // Calculate cash in hand (what we have received)
+        const totalCashInHand = totalBuyerPayments + 0; // + any other income sources
+        
+        // Total payable (what we owe)
+        const totalPayable = sellerRemaining + 0; // + lender amounts when available
+
+        setOverview({
+          buyerRevenue,
+          sellerPayments: totalSellerPayments,
+          lenderRemaining: 0, // TODO: Add when lender API is integrated
+          expenses: 0, // TODO: Add when expense API is integrated
+          totalCashInHand,
+          sellerRemaining,
+          buyerRemaining,
+          totalPayable
+        });
+
+      } catch (error) {
+        console.error('Error fetching financial overview data:', error);
+        setError('Failed to load financial data.');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchFinancialData();
+  }, []);
 
   return (
     <div className="space-y-8">
