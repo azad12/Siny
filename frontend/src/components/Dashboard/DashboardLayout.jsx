@@ -181,7 +181,7 @@ const DashboardLayout = ({ user }) => {
         <Sidebar
           currentTab={currentTab}
           onTabChange={setCurrentTab}
-          onLogout={onLogout}
+          onLogout={logout}
           isOpen={sidebarOpen}
           onToggle={() => setSidebarOpen(!sidebarOpen)}
           userRole={user.role}
