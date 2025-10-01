@@ -241,26 +241,14 @@ const RegisterUsers = () => {
 
                 <div>
                   <Label>Date of Birth</Label>
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <Button
-                        variant="outline"
-                        className="w-full justify-start text-left font-normal"
-                      >
-                        <CalendarIcon className="mr-2 h-4 w-4" />
-                        {formData.dateOfBirth ? format(formData.dateOfBirth, 'dd/MM/yyyy') : 'Pick a date'}
-                      </Button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0">
-                      <Calendar
-                        mode="single"
-                        selected={formData.dateOfBirth}
-                        onSelect={(date) => handleInputChange('dateOfBirth', date)}
-                        disabled={(date) => date > new Date()}
-                        initialFocus
-                      />
-                    </PopoverContent>
-                  </Popover>
+                  <DateOfBirthPicker
+                    value={formData.dateOfBirth}
+                    onSelect={(date) => handleInputChange('dateOfBirth', date)}
+                    placeholder="Select your date of birth"
+                  />
+                  <p className="text-xs text-slate-500 mt-1">
+                    Easy year/month/day selection for any birth date
+                  </p>
                 </div>
               </div>
 
