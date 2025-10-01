@@ -267,7 +267,7 @@
 
 ## test_plan:
   current_focus:
-    - "SellerPayment Data Persistence Fix"
+    - "Dashboard API Integration Verification"
   stuck_tasks:
     - "SellerPayment Data Persistence Fix"
   test_all: false
