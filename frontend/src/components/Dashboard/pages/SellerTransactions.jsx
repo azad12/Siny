@@ -218,23 +218,46 @@ const SellerTransactions = () => {
               <div className="space-y-4">
                 <div>
                   <Label htmlFor="sellerName">Seller Name</Label>
-                  <Input
-                    id="sellerName"
-                    value={formData.sellerName}
-                    onChange={(e) => handleInputChange('sellerName', e.target.value)}
-                    placeholder="Enter seller name"
-                    required
-                  />
+                  <Select value={formData.sellerId} onValueChange={handleSellerSelection} disabled={isLoading}>
+                    <SelectTrigger>
+                      <SelectValue placeholder={isLoading ? "Loading sellers..." : "Select a registered seller"} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {registeredSellers.map(seller => (
+                        <SelectItem key={seller.id} value={seller.id}>
+                          {seller.firstName} {seller.lastName}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {registeredSellers.length === 0 && !isLoading && (
+                    <p className="text-sm text-amber-600 mt-1">
+                      No registered sellers found. Please register sellers first.
+                    </p>
+                  )}
                 </div>
 
                 <div>
                   <Label htmlFor="sellerPhone">Phone & Address</Label>
-                  <Input
-                    id="sellerPhone"
-                    value={formData.sellerPhone}
-                    onChange={(e) => handleInputChange('sellerPhone', e.target.value)}
-                    placeholder="Enter phone & address"
-                  />
+                  <div className="space-y-2">
+                    <Input
+                      id="sellerPhone"
+                      value={formData.sellerPhone}
+                      placeholder="Phone (auto-populated)"
+                      disabled
+                      className="bg-slate-50"
+                    />
+                    <Input
+                      id="sellerAddress"
+                      value={formData.sellerAddress}
+                      placeholder="Address (auto-populated)"
+                      disabled
+                      className="bg-slate-50"
+                    />
+                  </div>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Phone & Address are auto-populated based on selected seller
+                  </p>
                 </div>
 
                 <div>
