@@ -30,7 +30,8 @@ import BorrowerPayments from './pages/BorrowerPayments';
 import TanningTransactions from './pages/TanningTransactions';
 import TanningPayments from './pages/TanningPayments';
 
-const DashboardLayout = ({ user, onLogout }) => {
+const DashboardLayout = ({ user }) => {
+  const { logout } = useAuth();
   const [currentTab, setCurrentTab] = useState('seller_dashboard');
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
