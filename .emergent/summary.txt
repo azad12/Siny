@@ -1,84 +1,82 @@
 <analysis>
-The trajectory details the development of a web application intended to be a full-stack replica of a user-provided R Shiny app for managing business transactions. The AI engineer began by analyzing the  file and then proceeded to build an extensive frontend using React, TailwindCSS, and Shadcn UI components, populating it with mock data.
+The trajectory documents the development of a full-stack business transaction management application, replicating an R Shiny app. The process began by addressing a perceived frontend navigation bug, which was discovered to be non-existent after thorough testing. The engineer then successfully built a comprehensive FastAPI backend from scratch, complete with JWT authentication, CRUD APIs for all business entities (sellers, buyers, expenses, etc.), and a data seeding script.
 
-The development process was iterative, with the engineer creating numerous pages for transactions, analytics, and user management. However, a recurring critical issue emerged: after adding new components, particularly modals, the application would get stuck on the login page and fail to navigate to the main dashboard. This issue was never properly diagnosed or resolved, with the engineer often claiming success based on the login page rendering correctly.
+A significant portion of the work involved integrating this backend with the React frontend, replacing all mock data with live API calls. This phase included debugging an authentication response issue. Subsequently, development became highly iterative, driven by specific user feedback. Key improvements included implementing a seller dropdown on the Seller Purchase page, restricting phone number edits, and overhauling the date-of-birth picker for better UX.
 
-There was a significant misunderstanding of a user request for a double-click feature. The engineer initially implemented an edit functionality, but the user clarified they wanted a detailed statement view. The engineer then pivoted to create the correct statement modals. The most recent work involved refining these statement modals to show a chronological, debit/credit-style ledger, as per the user's explicit request. The final action was to restart the frontend server in an attempt to resolve the persistent navigation bug. The backend development has been planned ( was created) but not started. The primary blocker for any further progress is the unresolved frontend navigation issue.
+A critical data persistence bug, where newly registered users would disappear, was diagnosed and fixed. The root cause was the registration form using local state instead of the API, compounded by a backend  password length issue which was temporarily patched. In response to a user query about data access, a full-featured Database Admin page was created, providing tabular views and CRUD operations for all major data collections. The most recent task involves applying the registered user dropdown pattern to other forms, starting with the Seller Payment page.
 </analysis>
 
 <product_requirements>
-The objective is to create a fully functional, pixel-perfect web application replica of an existing R Shiny app designed for managing business financials and transactions. The application must handle various user roles and transaction types, including sellers, buyers, lenders, borrowers, and tanners.
+The goal is to build a web application that is a full-stack replica of an existing R Shiny application for managing business financials. The application must support various user roles, including sellers, buyers, lenders, and administrators, and handle their corresponding transactions.
 
-Core features include:
--   A comprehensive dashboard providing summaries and insights.
--   Detailed forms for recording and tracking all transaction types.
--   Management of payments and expenses (both open and closed).
--   User registration and management, incorporating location-specific data (e.g., Indian states and districts).
--   A multi-tabbed analytics section for tracking purchases, payments, and other key metrics.
--   A crucial user experience feature is the ability to double-click on summary table rows within the dashboard to open a modal displaying a detailed, chronological statement of accounts. This statement must clearly differentiate between debit and credit transactions and show a running balance, mirroring the functionality of the original Shiny app.
+Core features implemented or in progress include:
+-   **User Management:** A registration system for different user roles.
+-   **Transaction Logging:** Detailed forms for recording purchases (e.g., Seller Purchase) and payments (e.g., Seller Payment).
+-   **Data Integrity:** UI patterns like using a dropdown of registered users to link transactions to specific entities, preventing data entry errors.
+-   **Detailed Statements:** A double-click feature on summary tables to view a chronological, ledger-style statement of account for a specific entity.
+-   **Data Administration:** A comprehensive admin dashboard for viewing, searching, editing, and deleting all records in the database in a user-friendly tabular format.
 
-The project is currently in the frontend development phase, with all data being mocked. The final goal is a complete full-stack application with a backend and database.
+The project has moved from a mock-data frontend to a fully integrated application with a FastAPI backend and MongoDB database. The focus is now on refining UI/UX consistency and implementing features across all modules.
 </product_requirements>
 
 <key_technical_concepts>
-- **Frontend Framework:** React.js
-- **Styling:** Tailwind CSS with Shadcn UI for pre-built, accessible components.
-- **Application Structure:** Single Page Application (SPA) using  for navigation.
-- **Data Handling:** All frontend data is currently mocked and stored in .
-- **Backend Technology (Planned):** FastAPI with MongoDB, based on the initial project setup and  file.
-- **API Specification:** A  file has been created to define the future API between the frontend and backend.
+- **Frontend:** React.js, Tailwind CSS, Shadcn UI.
+- **State Management:** React Hooks (, ) and Context API ().
+- **Routing:**  for Single Page Application (SPA) navigation.
+- **Backend:** Python with FastAPI framework.
+- **Database:** MongoDB for data persistence.
+- **Authentication:** JWT (JSON Web Tokens) for securing API endpoints.
+- **API Communication:**  for making RESTful API calls from the frontend.
 </key_technical_concepts>
 
 <code_architecture>
-The application follows a standard React frontend and FastAPI backend structure. The frontend is the focus of all work performed so far.
+The application uses a separate frontend/backend architecture. The frontend is built with React and the backend with FastAPI.
 
-**Directory Structure (Frontend):**
+**Directory Structure:**
 
-
-**Key Files and Changes:**
 
 -   ****
-    -   **Importance:** This is the root component that sets up the application's routing using .
-    -   **Changes:** It was modified to include a comprehensive routing structure that handles the login page and the main dashboard layout, which in turn renders all other pages.
+    -   **Importance:** The main entry point for the FastAPI application. It initializes the app, connects to the database, and includes all the API routers from the  directory.
+    -   **Changes:** It was created and then updated multiple times to include routers for every new module (users, sellers, buyers, admin, etc.) as the backend was built out.
 
 -   ****
-    -   **Importance:** Acts as the main container for the application after a user logs in. It typically includes the sidebar and the main content area where different pages are rendered.
-    -   **Changes:** It has been repeatedly updated to correctly route and display the numerous pages created for transactions, analytics, and user management.
+    -   **Importance:** This component handles the registration of new users. It was the source of a critical data persistence bug.
+    -   **Changes:** It was heavily refactored from using  and local state to being fully integrated with the  backend endpoint for creating and fetching users. The date-of-birth picker was also replaced with a custom, more user-friendly component.
 
 -   ****
-    -   **Importance:** The primary navigation component for the application.
-    -   **Changes:** This file has been edited multiple times to add navigation links for every new feature and page that was created, ensuring all parts of the application are accessible.
+    -   **Importance:** This page allows for logging purchase transactions from sellers. It was the focus of significant user feedback.
+    -   **Changes:** The Seller Name text input was replaced with a dropdown of registered sellers fetched from the API. The transaction table was updated to include additional columns (, , etc.), and the double-click-to-edit functionality was implemented.
 
 -   ****
-    -   **Importance:** This file centralizes all the mock data used throughout the frontend, making it easier to manage and eventually replace with API calls.
-    -   **Changes:** Created to provide realistic data for tables, forms, and charts across the entire application.
+    -   **Importance:** A newly created page that acts as a powerful, user-friendly interface to the database.
+    -   **Changes:** Created from scratch to provide a tabbed view of all major data collections (Users, Transactions, etc.). It includes functionality for searching, editing, deleting, and exporting data, directly addressing a user request for data access.
 
 -   ****
-    -   **Importance:** This modal component is part of the core double-click functionality requested by the user. It displays a detailed transaction history for a selected seller.
-    -   **Changes:** Initially created to show basic details, it was recently updated to display transactions in a chronological, ledger-style format with distinct Debit, Credit, and Running Balance columns to match the user's specific requirements.
-
--   ****
-    -   **Importance:** Similar to the seller statement, this modal provides a detailed transaction history for buyers.
-    -   **Changes:** It was also updated to implement the chronological, ledger-style format, ensuring consistency with the seller statement and fulfilling the user's request for a clear accounting view.
+    -   **Importance:** Contains helper functions for password hashing and verification. It was the source of a recurring bug.
+    -   **Changes:** The  function was modified to handle a  password length limitation. After repeated failures,  was temporarily replaced with a simpler SHA-256 hash to unblock user registration.
 </code_architecture>
 
 <pending_tasks>
-- Fix the critical bug that prevents the application from navigating from the login page to the dashboard.
-- Fully test the double-click to view detailed statement functionality once the navigation bug is resolved.
-- Begin backend development based on the  file, including creating database models and API endpoints.
-- Integrate the frontend with the backend, replacing all mock data with live API calls.
-- Implement features planned for the backend phase, such as PDF statement generation.
+- Apply the registered user dropdown and auto-populate address UI pattern to all remaining relevant forms:
+  - Buyer Transactions and Payments
+  - Tanner Transactions
+  - Borrower Transactions
+  - Lender Transactions
+- Revisit the temporary SHA-256 password hashing in  and implement a robust, production-ready solution (e.g., a correctly configured version of bcrypt or Argon2).
 </pending_tasks>
 
 <current_work>
-The immediate past work focused on implementing the double-click to view detailed statement feature. This was a correction from a previous misinterpretation where an edit modal was built instead. The correct modal components,  and , were created and integrated into their respective dashboard pages.
+The immediate past work was implementing a user request to apply the same UI/UX pattern from the Seller Purchase tab to all other transaction and payment tabs for consistency. This involves replacing free-text name inputs with a dropdown of registered users and auto-populating associated details like phone and address upon selection.
 
-Following a user request for a more specific format, these modal components were significantly updated. The goal was to replicate the financial statement format from the original Shiny app. The latest code changes refactored the modals to display a chronological table of transactions, clearly categorizing entries under Debit and Credit columns and calculating a Running Balance for each transaction.
+Work has just begun on the **** component. The following changes have been made:
+1.  State variables for , , and  have been added.
+2.  A  hook has been implemented to fetch the list of registered sellers from the  endpoint when the component mounts.
+3.  The  function has been created to update the form's state with the selected seller's ID and auto-populate the phone and address fields.
+4.  The  function was updated to send the  to the backend API instead of a hardcoded name, and to include loading state management.
 
-However, all this work is currently untestable due to a persistent and unresolved issue: the application gets stuck on the login page and does not navigate to the dashboard where this functionality exists. The AI engineer believes this is a compilation issue related to the new modal components. The very last action taken was restarting the frontend server in an attempt to fix this blocking problem.
+The logic for fetching and handling seller data is complete; the next step is to update the JSX to render the dropdown instead of the original text input.
 </current_work>
 
 <optional_next_step>
-Diagnose and resolve the frontend issue that prevents navigation from the login page to the dashboard, then test the double-click detailed statement functionality.
+Update the JSX in  to replace the Seller Name text input with a dropdown menu populated with the fetched list of registered sellers, and make the Phone & Address fields read-only.
 </optional_next_step>
-
