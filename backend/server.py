@@ -73,6 +73,7 @@ api_router.include_router(borrowers.router)
 api_router.include_router(tanners.router)
 api_router.include_router(expenses.router)
 api_router.include_router(analytics.router)
+api_router.include_router(admin.router)
 
 # Include the main router in the app
 app.include_router(api_router)
