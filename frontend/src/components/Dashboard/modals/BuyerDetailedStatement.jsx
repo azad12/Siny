@@ -3,20 +3,20 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../ui/dialo
 import { Badge } from '../../ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '../../ui/card';
 import { ShoppingCart, CreditCard, FileText, Calendar, AlertTriangle } from 'lucide-react';
-import { mockBuyerTransactions, mockBuyerPayments, formatIndian } from '../../../mockData';
+import { formatIndian } from '../../../services/api';
 import { format, differenceInDays, parseISO } from 'date-fns';
 
-const BuyerDetailedStatement = ({ buyer, isOpen, onClose }) => {
+const BuyerDetailedStatement = ({ buyer, isOpen, onClose, transactions = [], payments = [] }) => {
   if (!buyer) return null;
 
   // Get all transactions for this buyer
-  const buyerTransactions = mockBuyerTransactions.filter(t => 
-    `${t.firstName} ${t.lastName}` === buyer.name
+  const buyerTransactions = transactions.filter(t => 
+    t.buyerId === buyer.id || t.buyerName === buyer.name
   );
 
   // Get all payments for this buyer
-  const buyerPayments = mockBuyerPayments.filter(p => 
-    `${p.firstName} ${p.lastName}` === buyer.name
+  const buyerPayments = payments.filter(p => 
+    p.buyerId === buyer.id || p.buyerName === buyer.name
   );
 
   // Create chronological statement entries
