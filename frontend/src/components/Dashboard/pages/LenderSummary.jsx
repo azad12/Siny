@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { DollarSign, CreditCard, AlertCircle, Info } from 'lucide-react';
 import ValueBox from '../ValueBox';
-import { calculateLenderSummary, mockLenderTransactions, mockLenderPayments, formatIndian } from '../../../mockData';
+import { formatIndian, lenderAPI } from '../../../services/api';
 
 const LenderSummary = () => {
   const summary = calculateLenderSummary();
