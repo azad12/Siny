@@ -102,11 +102,11 @@ const BuyerTransactions = () => {
     return true;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     
     // Validation
-    if (!formData.buyerName || !formData.totalPrice || !formData.saleDate) {
+    if (!formData.buyerId || !formData.totalPrice || !formData.saleDate) {
       setStatus('❌ Please fill all required fields');
       return;
     }
@@ -116,40 +116,54 @@ const BuyerTransactions = () => {
       return;
     }
 
-    // Create new transaction
-    const newTransaction = {
-      logId: generateLogId('BP'),
-      buyerId: `B${Date.now()}`,
-      firstName: formData.buyerName.split(' ')[0] || '',
-      lastName: formData.buyerName.split(' ')[1] || '',
-      type: formData.leatherType,
-      quantity: parseFloat(formData.quantity) || 0,
-      description: formData.leatherType === 'Raw' 
-        ? `{A: ${formData.categoryA || 0}, K: ${formData.categoryK || 0}}`
-        : `Foot: ${formData.footMeasurement || 0}`,
-      price: parseFloat(formData.totalPrice) || 0,
-      saleDate: format(formData.saleDate, 'yyyy-MM-dd'),
-      paymentDueDate: formData.paymentDueDate ? format(formData.paymentDueDate, 'yyyy-MM-dd') : null,
-      loggedBy: 'Current User',
-      loggedOn: new Date().toISOString()
-    };
+    try {
+      setIsLoading(true);
+      setStatus('');
 
-    setTransactions([newTransaction, ...transactions]);
-    setStatus('✅ Buyer transaction logged successfully');
-    
-    // Reset form
-    setFormData({
-      buyerName: '',
-      buyerPhone: '',
-      leatherType: 'Raw',
-      quantity: '',
-      categoryA: '',
-      categoryK: '',
-      footMeasurement: '',
-      saleDate: null,
-      paymentDueDate: null,
-      totalPrice: ''
-    });
+      // Create transaction data for API
+      const transactionData = {
+        buyerId: formData.buyerId,
+        buyerName: formData.buyerName,
+        type: formData.leatherType,
+        quantity: parseFloat(formData.quantity) || 0,
+        description: formData.leatherType === 'Raw' 
+          ? `{A: ${formData.categoryA || 0}, K: ${formData.categoryK || 0}}`
+          : `Foot: ${formData.footMeasurement || 0}`,
+        price: parseFloat(formData.totalPrice) || 0,
+        saleDate: format(formData.saleDate, 'yyyy-MM-dd'),
+        paymentDueDate: formData.paymentDueDate ? format(formData.paymentDueDate, 'yyyy-MM-dd') : null,
+        loggedBy: 'Current User'
+      };
+
+      // Create transaction via API
+      const newTransaction = await buyerAPI.createTransaction(transactionData);
+      
+      // Add to local state
+      setTransactions([newTransaction, ...transactions]);
+      setStatus('✅ Buyer transaction logged successfully');
+      
+      // Reset form
+      setFormData({
+        buyerId: '',
+        buyerName: '',
+        buyerPhone: '',
+        buyerAddress: '',
+        leatherType: 'Raw',
+        quantity: '',
+        categoryA: '',
+        categoryK: '',
+        footMeasurement: '',
+        saleDate: null,
+        paymentDueDate: null,
+        totalPrice: ''
+      });
+
+    } catch (error) {
+      console.error('Error creating transaction:', error);
+      setStatus('❌ Failed to create transaction. Please try again.');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleEditTransaction = (transaction) => {
