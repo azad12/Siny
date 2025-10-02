@@ -35,7 +35,8 @@ const EditBuyerTransactionModal = ({ transaction, isOpen, onClose, onSave }) => 
         footMeasurement: '',
         saleDate: transaction.saleDate ? parseISO(transaction.saleDate) : null,
         paymentDueDate: transaction.paymentDueDate ? parseISO(transaction.paymentDueDate) : null,
-        totalPrice: transaction.price?.toString() || ''
+        totalPrice: transaction.price?.toString() || '',
+        editReason: ''
       });
 
       // Parse description for categories
