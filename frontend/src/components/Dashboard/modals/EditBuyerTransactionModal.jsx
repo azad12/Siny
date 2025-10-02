@@ -40,7 +40,7 @@ const EditBuyerTransactionModal = ({ transaction, isOpen, onClose, onSave }) => 
       if (transaction.saleDate) {
         try {
           saleDate = typeof transaction.saleDate === 'string' ? parseISO(transaction.saleDate) : new Date(transaction.saleDate);
-          if (isNaN(saleDate.getTime())) {
+          if (!isValid(saleDate)) {
             console.warn('Invalid sale date:', transaction.saleDate);
             saleDate = null;
           }
