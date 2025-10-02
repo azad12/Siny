@@ -271,6 +271,19 @@ const EditBuyerTransactionModal = ({ transaction, isOpen, onClose, onSave }) => 
             </div>
           </div>
 
+          {/* Edit Reason Section */}
+          <div>
+            <Label htmlFor="editReason">Edit Reason *</Label>
+            <Textarea
+              id="editReason"
+              value={formData.editReason}
+              onChange={(e) => handleInputChange('editReason', e.target.value)}
+              placeholder="Please provide a reason for editing this transaction..."
+              required
+              rows={3}
+            />
+          </div>
+
           <div className="flex justify-end space-x-2">
             <Button variant="outline" onClick={onClose}>
               Cancel
