@@ -182,11 +182,20 @@ const BuyerTransactions = () => {
       console.log('BuyerTransactions: handleSaveEdit called', { transactionId, updatedTransaction, editingTransaction });
       
       const savedTransaction = await buyerAPI.updateTransaction(transactionId, updatedTransaction);
+      console.log('BuyerTransactions: API response received:', savedTransaction);
       
       // Update local state with the response from backend
-      setTransactions(prev => prev.map(t => 
-        t.logId === savedTransaction.logId ? savedTransaction : t
-      ));
+      setTransactions(prev => {
+        const updated = prev.map(t => {
+          if (t.logId === savedTransaction.logId) {
+            console.log('BuyerTransactions: Updating transaction:', t.logId, 'with:', savedTransaction);
+            return savedTransaction;
+          }
+          return t;
+        });
+        console.log('BuyerTransactions: New transactions array:', updated);
+        return updated;
+      });
       
       setStatus('✅ Transaction updated successfully and saved to database');
       setEditingTransaction(null);
