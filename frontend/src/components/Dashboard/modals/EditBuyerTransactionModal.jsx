@@ -137,6 +137,14 @@ const EditBuyerTransactionModal = ({ transaction, isOpen, onClose, onSave }) => 
           </DialogDescription>
         </DialogHeader>
         
+        {/* Error Display */}
+        {error && (
+          <div className="flex items-center p-3 border border-red-200 bg-red-50 text-red-700 rounded-md">
+            <AlertCircle className="w-5 h-5 mr-2 flex-shrink-0" />
+            <span className="text-sm">{error}</span>
+          </div>
+        )}
+        
         <div className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Left Column */}
