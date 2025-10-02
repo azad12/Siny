@@ -116,6 +116,14 @@ const EditSellerTransactionModal = ({ transaction, isOpen, onClose, onSave }) =>
     try {
       setIsLoading(true);
 
+      // Generate description based on leather type
+      let description = '';
+      if (formData.type === 'Raw') {
+        description = `{A: ${formData.categoryA || 0}, K: ${formData.categoryK || 0}}`;
+      } else {
+        description = `Foot: ${formData.footMeasurement || 0}`;
+      }
+
       const updatedTransaction = {
         logId: transaction.logId, // Include logId for API identification
         sellerId: transaction.sellerId,
@@ -123,7 +131,7 @@ const EditSellerTransactionModal = ({ transaction, isOpen, onClose, onSave }) =>
         sellerPhone: formData.sellerPhone,
         type: formData.type,
         quantity: parseInt(formData.quantity),
-        description: formData.description,
+        description: description,
         price: parseFloat(formData.price),
         leatherSource: formData.leatherSource,
         purchaseDate: formData.purchaseDate ? format(formData.purchaseDate, 'yyyy-MM-dd') : transaction.purchaseDate,
