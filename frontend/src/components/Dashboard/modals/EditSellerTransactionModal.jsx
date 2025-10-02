@@ -212,18 +212,50 @@ const EditSellerTransactionModal = ({ transaction, isOpen, onClose, onSave }) =>
                 />
               </div>
 
-              <div>
-                <Label htmlFor="description">Description</Label>
-                <Input
-                  id="description"
-                  value={formData.description}
-                  onChange={(e) => handleInputChange('description', e.target.value)}
-                  placeholder={formData.type === 'Raw' ? '{A: 60, K: 40}' : 'Foot: 25.5'}
-                />
-                <p className="text-xs text-slate-500 mt-1">
-                  {formData.type === 'Raw' ? 'Format: {A: value, K: value}' : 'Format: Foot: value'}
-                </p>
-              </div>
+              {/* Category fields based on leather type */}
+              {formData.type === 'Raw' ? (
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <Label htmlFor="categoryA">Category A</Label>
+                    <Input
+                      id="categoryA"
+                      type="number"
+                      value={formData.categoryA}
+                      onChange={(e) => handleInputChange('categoryA', e.target.value)}
+                      placeholder="0"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="categoryK">Category K</Label>
+                    <Input
+                      id="categoryK"
+                      type="number"
+                      value={formData.categoryK}
+                      onChange={(e) => handleInputChange('categoryK', e.target.value)}
+                      placeholder="0"
+                      required
+                    />
+                  </div>
+                  <p className="text-xs text-slate-500 mt-1 col-span-2">
+                    Category A + Category K must equal Quantity ({parseInt(formData.categoryA || 0) + parseInt(formData.categoryK || 0)} / {formData.quantity})
+                  </p>
+                </div>
+              ) : (
+                <div>
+                  <Label htmlFor="footMeasurement">Foot Measurement</Label>
+                  <Input
+                    id="footMeasurement"
+                    type="number"
+                    step="0.1"
+                    value={formData.footMeasurement}
+                    onChange={(e) => handleInputChange('footMeasurement', e.target.value)}
+                    placeholder="25.5"
+                    required
+                  />
+                  <p className="text-xs text-slate-500 mt-1">Enter foot measurement for Blue/Finish leather</p>
+                </div>
+              )}
             </div>
 
             {/* Right Column */}
