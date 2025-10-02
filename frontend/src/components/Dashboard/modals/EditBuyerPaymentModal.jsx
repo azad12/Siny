@@ -160,6 +160,7 @@ const EditBuyerPaymentModal = ({ payment, isOpen, onClose, onSave }) => {
                     >
                       <CalendarIcon className="mr-2 h-4 w-4" />
                       {formData.paymentDate ? format(formData.paymentDate, 'dd/MM/yyyy') : 'Pick a date'}
+                      {console.log('BuyerPayment UI Render:', { paymentDate: formData.paymentDate, hasDate: !!formData.paymentDate })}
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent className="w-auto p-0">
