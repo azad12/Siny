@@ -17,6 +17,7 @@ const EditBuyerPaymentModal = ({ payment, isOpen, onClose, onSave }) => {
     editReason: ''
   });
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState('');
 
   // Initialize form data when payment changes
   useEffect(() => {
