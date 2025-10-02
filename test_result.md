@@ -267,9 +267,10 @@
 
 ## test_plan:
   current_focus:
-    - "Buyer Edit Modal Improvements - Edit Reason Field Testing"
+    - "Buyer Purchase Data Persistence & Error Messaging Fixes"
   stuck_tasks:
     - "SellerPayment Data Persistence Fix"
+    - "Buyer Purchase Data Persistence & Error Messaging Fixes"
   test_all: false
   test_priority: "high_first"
 
