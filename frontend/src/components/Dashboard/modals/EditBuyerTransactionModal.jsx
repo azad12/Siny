@@ -53,7 +53,7 @@ const EditBuyerTransactionModal = ({ transaction, isOpen, onClose, onSave }) => 
       if (transaction.paymentDueDate) {
         try {
           paymentDueDate = typeof transaction.paymentDueDate === 'string' ? parseISO(transaction.paymentDueDate) : new Date(transaction.paymentDueDate);
-          if (isNaN(paymentDueDate.getTime())) {
+          if (!isValid(paymentDueDate)) {
             console.warn('Invalid payment due date:', transaction.paymentDueDate);
             paymentDueDate = null;
           }
