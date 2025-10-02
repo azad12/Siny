@@ -87,15 +87,17 @@ const EditSellerTransactionModal = ({ transaction, isOpen, onClose, onSave }) =>
   };
 
   const validateCategories = () => {
-    if (formData.type === 'Raw' && formData.description) {
-      // Try to parse category breakdown from description like "{A: 60, K: 40}"
-      const match = formData.description.match(/\{A:\s*(\d+),\s*K:\s*(\d+)\}/);
-      if (match) {
-        const totalCategories = parseInt(match[1]) + parseInt(match[2]);
-        return totalCategories === formData.quantity;
+    if (formData.type === 'Raw') {
+      // For Raw leather, check if categoryA + categoryK equals quantity
+      const categoryA = parseInt(formData.categoryA) || 0;
+      const categoryK = parseInt(formData.categoryK) || 0;
+      const quantity = parseInt(formData.quantity) || 0;
+      
+      if (quantity > 0) {
+        return (categoryA + categoryK) === quantity;
       }
     }
-    return true;
+    return true; // For non-Raw leather types, no validation needed
   };
 
   const handleSubmit = async (e) => {
