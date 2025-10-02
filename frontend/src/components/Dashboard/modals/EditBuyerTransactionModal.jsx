@@ -308,11 +308,11 @@ const EditBuyerTransactionModal = ({ transaction, isOpen, onClose, onSave }) => 
           </div>
 
           <div className="flex justify-end space-x-2">
-            <Button variant="outline" onClick={onClose}>
+            <Button variant="outline" onClick={onClose} disabled={isLoading}>
               Cancel
             </Button>
-            <Button onClick={handleSave}>
-              Save Changes
+            <Button onClick={handleSave} disabled={isLoading}>
+              {isLoading ? 'Updating...' : 'Save Changes'}
             </Button>
           </div>
         </div>
