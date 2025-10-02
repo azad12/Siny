@@ -43,12 +43,39 @@ const EditSellerTransactionModal = ({ transaction, isOpen, onClose, onSave }) =>
         sellerPhone: transaction.sellerPhone || '',
         type: transaction.type || 'Raw',
         quantity: transaction.quantity || 0,
+        categoryA: '',
+        categoryK: '',
+        footMeasurement: '',
         description: transaction.description || '',
         price: transaction.price || 0,
         leatherSource: transaction.leatherSource || '',
         purchaseDate: transaction.purchaseDate ? new Date(transaction.purchaseDate) : null,
         editReason: ''
       });
+
+      // Parse description to extract categoryA, categoryK, or footMeasurement
+      if (transaction.description) {
+        if (transaction.description.includes('{')) {
+          // Parse categories like "{A: 60, K: 40}"
+          const match = transaction.description.match(/\{A:\s*(\d+),\s*K:\s*(\d+)\}/);
+          if (match) {
+            setFormData(prev => ({
+              ...prev,
+              categoryA: match[1],
+              categoryK: match[2]
+            }));
+          }
+        } else if (transaction.description.includes('Foot:')) {
+          // Parse foot measurement like "Foot: 25.5"
+          const match = transaction.description.match(/Foot:\s*([\d.]+)/);
+          if (match) {
+            setFormData(prev => ({
+              ...prev,
+              footMeasurement: match[1]
+            }));
+          }
+        }
+      }
     }
   }, [transaction]);
 
