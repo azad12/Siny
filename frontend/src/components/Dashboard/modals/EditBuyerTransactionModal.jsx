@@ -8,7 +8,7 @@ import { Textarea } from '../../ui/textarea';
 import { Calendar } from '../../ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '../../ui/popover';
 import { CalendarIcon, AlertCircle } from 'lucide-react';
-import { format, parseISO } from 'date-fns';
+import { format, parseISO, isValid } from 'date-fns';
 
 const EditBuyerTransactionModal = ({ transaction, isOpen, onClose, onSave }) => {
   const [formData, setFormData] = useState({
