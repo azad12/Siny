@@ -25,7 +25,6 @@ const EditBuyerPaymentModal = ({ payment, isOpen, onClose, onSave }) => {
         buyerName: payment.buyerName || '',
         paymentAmount: payment.paymentMade || '',
         paymentDate: payment.date ? new Date(payment.date) : null,
-        paymentDueDate: payment.paymentDueDate ? new Date(payment.paymentDueDate) : null,
         editReason: ''
       });
     }
