@@ -33,6 +33,36 @@ const EditBuyerTransactionModal = ({ transaction, isOpen, onClose, onSave }) => 
       // Clear any previous errors when new transaction is loaded
       setError('');
       
+      // Properly parse transaction dates
+      let saleDate = null;
+      let paymentDueDate = null;
+      
+      if (transaction.saleDate) {
+        try {
+          saleDate = typeof transaction.saleDate === 'string' ? parseISO(transaction.saleDate) : new Date(transaction.saleDate);
+          if (isNaN(saleDate.getTime())) {
+            console.warn('Invalid sale date:', transaction.saleDate);
+            saleDate = null;
+          }
+        } catch (error) {
+          console.error('Error parsing sale date:', transaction.saleDate, error);
+          saleDate = null;
+        }
+      }
+      
+      if (transaction.paymentDueDate) {
+        try {
+          paymentDueDate = typeof transaction.paymentDueDate === 'string' ? parseISO(transaction.paymentDueDate) : new Date(transaction.paymentDueDate);
+          if (isNaN(paymentDueDate.getTime())) {
+            console.warn('Invalid payment due date:', transaction.paymentDueDate);
+            paymentDueDate = null;
+          }
+        } catch (error) {
+          console.error('Error parsing payment due date:', transaction.paymentDueDate, error);
+          paymentDueDate = null;
+        }
+      }
+
       // Set all form data when transaction changes
       setFormData({
         buyerName: transaction.buyerName || '',
@@ -41,10 +71,17 @@ const EditBuyerTransactionModal = ({ transaction, isOpen, onClose, onSave }) => 
         categoryA: '',
         categoryK: '',
         footMeasurement: '',
-        saleDate: transaction.saleDate ? parseISO(transaction.saleDate) : null,
-        paymentDueDate: transaction.paymentDueDate ? parseISO(transaction.paymentDueDate) : null,
+        saleDate: saleDate,
+        paymentDueDate: paymentDueDate,
         totalPrice: transaction.price?.toString() || '',
         editReason: ''
+      });
+      
+      console.log('EditBuyerTransactionModal: Date parsing results:', {
+        saleDate: saleDate,
+        paymentDueDate: paymentDueDate,
+        originalSaleDate: transaction.saleDate,
+        originalPaymentDueDate: transaction.paymentDueDate
       });
 
       // Parse description for categories
