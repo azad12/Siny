@@ -31,7 +31,7 @@ const EditBuyerPaymentModal = ({ payment, isOpen, onClose, onSave }) => {
           // Handle both Date objects and ISO strings
           paymentDate = typeof payment.date === 'string' ? parseISO(payment.date) : new Date(payment.date);
           // Validate the date
-          if (isNaN(paymentDate.getTime())) {
+          if (!isValid(paymentDate)) {
             console.warn('Invalid payment date:', payment.date);
             paymentDate = null;
           }
