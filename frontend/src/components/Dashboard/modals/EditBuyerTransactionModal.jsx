@@ -23,6 +23,8 @@ const EditBuyerTransactionModal = ({ transaction, isOpen, onClose, onSave }) => 
     totalPrice: transaction?.price?.toString() || '',
     editReason: ''
   });
+  const [error, setError] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
 
   React.useEffect(() => {
     if (transaction) {
