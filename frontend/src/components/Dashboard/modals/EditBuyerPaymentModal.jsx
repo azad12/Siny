@@ -107,7 +107,7 @@ const EditBuyerPaymentModal = ({ payment, isOpen, onClose, onSave }) => {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto z-50">
+      <DialogContent key={payment?.logId} className="max-w-2xl max-h-[90vh] overflow-y-auto z-50">
         <DialogHeader>
           <DialogTitle>Edit Buyer Payment - {payment.logId}</DialogTitle>
         </DialogHeader>
