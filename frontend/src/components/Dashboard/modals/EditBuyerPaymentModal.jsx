@@ -140,29 +140,6 @@ const EditBuyerPaymentModal = ({ payment, isOpen, onClose, onSave }) => {
               </div>
 
               <div>
-                <Label>Payment Due Date</Label>
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <Button
-                      variant="outline"
-                      className="w-full justify-start text-left font-normal"
-                    >
-                      <CalendarIcon className="mr-2 h-4 w-4" />
-                      {formData.paymentDueDate ? format(formData.paymentDueDate, 'dd/MM/yyyy') : 'Pick due date (optional)'}
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0">
-                    <Calendar
-                      mode="single"
-                      selected={formData.paymentDueDate}
-                      onSelect={(date) => handleInputChange('paymentDueDate', date)}
-                      initialFocus
-                    />
-                  </PopoverContent>
-                </Popover>
-              </div>
-
-              <div>
                 <Label htmlFor="editReason">Edit Reason *</Label>
                 <Textarea
                   id="editReason"
