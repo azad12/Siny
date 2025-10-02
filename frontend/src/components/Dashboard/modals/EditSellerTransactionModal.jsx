@@ -49,7 +49,7 @@ const EditSellerTransactionModal = ({ transaction, isOpen, onClose, onSave }) =>
         description: transaction.description || '',
         price: transaction.price || 0,
         leatherSource: transaction.leatherSource || '',
-        purchaseDate: transaction.purchaseDate ? new Date(transaction.purchaseDate) : null,
+        purchaseDate: transaction.purchaseDate ? parseISO(transaction.purchaseDate) : null,
         editReason: ''
       });
 
