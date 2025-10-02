@@ -80,16 +80,21 @@ const EditBuyerTransactionModal = ({ transaction, isOpen, onClose, onSave }) => 
     return true;
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
+    setError(''); // Clear previous errors
+    
     if (!formData.editReason.trim()) {
-      alert('Please provide a reason for editing this transaction.');
+      setError('Please provide a reason for editing this transaction.');
       return;
     }
 
     if (!validateCategories()) {
-      alert('❌ For Raw leather type, total categories must equal quantity');
+      setError('For Raw leather type, total categories must equal quantity.');
       return;
     }
+
+    try {
+      setIsLoading(true);
 
     const updatedTransaction = {
       logId: transaction.logId,
