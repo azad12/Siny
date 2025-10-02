@@ -42,13 +42,54 @@ const EditSellerPaymentModal = ({ payment, isOpen, onClose, onSave }) => {
   // Initialize form data when payment changes
   useEffect(() => {
     if (payment) {
+      console.log('EditSellerPaymentModal: Initializing with payment:', payment);
+      
+      // Properly parse payment date using parseISO for date strings
+      let paymentDate = null;
+      if (payment.date) {
+        try {
+          // Handle both Date objects and ISO strings
+          paymentDate = typeof payment.date === 'string' ? parseISO(payment.date) : new Date(payment.date);
+          // Validate the date
+          if (isNaN(paymentDate.getTime())) {
+            console.warn('Invalid payment date:', payment.date);
+            paymentDate = null;
+          }
+        } catch (error) {
+          console.error('Error parsing payment date:', payment.date, error);
+          paymentDate = null;
+        }
+      }
+      
+      // Parse associated month date
+      let assocMonthDate = null;
+      if (payment.assocMonth) {
+        try {
+          assocMonthDate = typeof payment.assocMonth === 'string' ? parseISO(payment.assocMonth) : new Date(payment.assocMonth);
+          if (isNaN(assocMonthDate.getTime())) {
+            console.warn('Invalid assoc month date:', payment.assocMonth);
+            assocMonthDate = null;
+          }
+        } catch (error) {
+          console.error('Error parsing assoc month date:', payment.assocMonth, error);
+          assocMonthDate = null;
+        }
+      }
+      
       setFormData({
         sellerName: payment.sellerName || `${payment.firstName} ${payment.lastName}`,
         paymentAmount: payment.paymentMade || '',
-        paymentDate: payment.date ? new Date(payment.date) : null,
-        assocMonth: payment.assocMonth || '',
+        paymentDate: paymentDate,
+        assocMonth: assocMonthDate ? format(assocMonthDate, 'yyyy-MM-01') : '',
         leatherType: payment.leatherType || 'Raw',
         editReason: ''
+      });
+      
+      console.log('EditSellerPaymentModal: Form data initialized:', {
+        paymentDate: paymentDate,
+        assocMonth: assocMonthDate,
+        originalDate: payment.date,
+        originalAssocMonth: payment.assocMonth
       });
     }
   }, [payment]);
