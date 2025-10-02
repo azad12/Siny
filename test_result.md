@@ -267,10 +267,12 @@
 
 ## test_plan:
   current_focus:
+    - "Payment Date Editing & Persistence System-Wide Fix"
     - "Buyer Purchase Data Persistence & Error Messaging Fixes"
   stuck_tasks:
     - "SellerPayment Data Persistence Fix"
     - "Buyer Purchase Data Persistence & Error Messaging Fixes"
+    - "Payment Date Editing & Persistence System-Wide Fix"
   test_all: false
   test_priority: "high_first"
 
