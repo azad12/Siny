@@ -172,12 +172,34 @@ const BuyerTransactions = () => {
     setIsEditModalOpen(true);
   };
 
-  const handleSaveEdit = (updatedTransaction) => {
-    setTransactions(prev => prev.map(t => 
-      t.logId === updatedTransaction.logId ? updatedTransaction : t
-    ));
-    setStatus('✅ Transaction updated successfully');
-    setEditingTransaction(null);
+  const handleSaveEdit = async (updatedTransaction) => {
+    try {
+      setIsLoading(true);
+      setStatus('');
+
+      // Update transaction in backend via API using logId
+      const transactionId = updatedTransaction.logId || editingTransaction.logId;
+      console.log('BuyerTransactions: handleSaveEdit called', { transactionId, updatedTransaction, editingTransaction });
+      
+      const savedTransaction = await buyerAPI.updateTransaction(transactionId, updatedTransaction);
+      
+      // Update local state with the response from backend
+      setTransactions(prev => prev.map(t => 
+        t.logId === savedTransaction.logId ? savedTransaction : t
+      ));
+      
+      setStatus('✅ Transaction updated successfully and saved to database');
+      setEditingTransaction(null);
+      setIsEditModalOpen(false);
+      
+    } catch (error) {
+      console.error('Error updating transaction:', error);
+      setStatus('❌ Failed to update transaction. Please try again.');
+      
+      // Don't close modal if there was an error, so user can retry
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
