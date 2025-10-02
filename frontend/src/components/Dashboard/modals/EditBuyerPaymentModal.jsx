@@ -14,6 +14,7 @@ const EditBuyerPaymentModal = ({ payment, isOpen, onClose, onSave }) => {
     buyerName: '',
     paymentAmount: '',
     paymentDate: null,
+    paymentDueDate: null,
     editReason: ''
   });
   const [isLoading, setIsLoading] = useState(false);
