@@ -6,7 +6,7 @@ import { Label } from '../../ui/label';
 import { Calendar } from '../../ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '../../ui/popover';
 import { Textarea } from '../../ui/textarea';
-import { CalendarIcon } from 'lucide-react';
+import { CalendarIcon, AlertCircle } from 'lucide-react';
 import { format } from 'date-fns';
 
 const EditBuyerPaymentModal = ({ payment, isOpen, onClose, onSave }) => {
