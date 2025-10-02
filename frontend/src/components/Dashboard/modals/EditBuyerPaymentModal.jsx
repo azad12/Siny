@@ -61,7 +61,6 @@ const EditBuyerPaymentModal = ({ payment, isOpen, onClose, onSave }) => {
         buyerName: payment.buyerName,
         paymentMade: parseFloat(formData.paymentAmount),
         date: format(formData.paymentDate, 'yyyy-MM-dd'),
-        paymentDueDate: formData.paymentDueDate ? format(formData.paymentDueDate, 'yyyy-MM-dd') : null,
         loggedBy: payment.loggedBy || 'Current User',
         editReason: formData.editReason
       };
