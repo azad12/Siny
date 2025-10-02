@@ -41,15 +41,16 @@ const EditBuyerPaymentModal = ({ payment, isOpen, onClose, onSave }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     
+    setError(''); // Clear previous errors
     console.log('EditBuyerPaymentModal: Form submitted', { payment, formData });
     
     if (!formData.editReason.trim()) {
-      alert('Please provide a reason for editing this payment.');
+      setError('Please provide a reason for editing this payment.');
       return;
     }
 
     if (!formData.paymentAmount || !formData.paymentDate) {
-      alert('Payment amount and date are required.');
+      setError('Payment amount and date are required.');
       return;
     }
 
