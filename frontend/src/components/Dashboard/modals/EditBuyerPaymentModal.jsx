@@ -159,8 +159,24 @@ const EditBuyerPaymentModal = ({ payment, isOpen, onClose, onSave }) => {
                       className="w-full justify-start text-left font-normal"
                     >
                       <CalendarIcon className="mr-2 h-4 w-4" />
-                      {formData.paymentDate ? format(formData.paymentDate, 'dd/MM/yyyy') : 'Pick a date'}
-                      {console.log('BuyerPayment UI Render:', { paymentDate: formData.paymentDate, hasDate: !!formData.paymentDate })}
+                      {(() => {
+                        console.log('BuyerPayment UI Render Debug:', { 
+                          paymentDate: formData.paymentDate, 
+                          hasDate: !!formData.paymentDate,
+                          type: typeof formData.paymentDate,
+                          isValid: formData.paymentDate && isValid(formData.paymentDate)
+                        });
+                        
+                        if (formData.paymentDate && isValid(formData.paymentDate)) {
+                          try {
+                            return format(formData.paymentDate, 'dd/MM/yyyy');
+                          } catch (error) {
+                            console.error('Date formatting error:', error);
+                            return formData.paymentDate.toLocaleDateString('en-GB');
+                          }
+                        }
+                        return 'Pick a date';
+                      })()}
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent className="w-auto p-0">
