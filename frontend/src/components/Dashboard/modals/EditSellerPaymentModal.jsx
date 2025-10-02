@@ -66,7 +66,7 @@ const EditSellerPaymentModal = ({ payment, isOpen, onClose, onSave }) => {
       if (payment.assocMonth) {
         try {
           assocMonthDate = typeof payment.assocMonth === 'string' ? parseISO(payment.assocMonth) : new Date(payment.assocMonth);
-          if (isNaN(assocMonthDate.getTime())) {
+          if (!isValid(assocMonthDate)) {
             console.warn('Invalid assoc month date:', payment.assocMonth);
             assocMonthDate = null;
           }
