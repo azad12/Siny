@@ -7,7 +7,7 @@ import { Calendar } from '../../ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '../../ui/popover';
 import { Textarea } from '../../ui/textarea';
 import { CalendarIcon, AlertCircle } from 'lucide-react';
-import { format } from 'date-fns';
+import { format, parseISO } from 'date-fns';
 
 const EditBuyerPaymentModal = ({ payment, isOpen, onClose, onSave }) => {
   const [formData, setFormData] = useState({
