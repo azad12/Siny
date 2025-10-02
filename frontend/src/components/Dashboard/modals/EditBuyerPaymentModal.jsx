@@ -22,11 +22,35 @@ const EditBuyerPaymentModal = ({ payment, isOpen, onClose, onSave }) => {
   // Initialize form data when payment changes
   useEffect(() => {
     if (payment) {
+      console.log('EditBuyerPaymentModal: Initializing with payment:', payment);
+      
+      // Properly parse payment date using parseISO for date strings
+      let paymentDate = null;
+      if (payment.date) {
+        try {
+          // Handle both Date objects and ISO strings
+          paymentDate = typeof payment.date === 'string' ? parseISO(payment.date) : new Date(payment.date);
+          // Validate the date
+          if (isNaN(paymentDate.getTime())) {
+            console.warn('Invalid payment date:', payment.date);
+            paymentDate = null;
+          }
+        } catch (error) {
+          console.error('Error parsing payment date:', payment.date, error);
+          paymentDate = null;
+        }
+      }
+      
       setFormData({
         buyerName: payment.buyerName || '',
         paymentAmount: payment.paymentMade || '',
-        paymentDate: payment.date ? new Date(payment.date) : null,
+        paymentDate: paymentDate,
         editReason: ''
+      });
+      
+      console.log('EditBuyerPaymentModal: Form data initialized:', {
+        paymentDate: paymentDate,
+        originalDate: payment.date
       });
     }
   }, [payment]);
