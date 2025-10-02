@@ -53,6 +53,23 @@ const EditSellerTransactionModal = ({ transaction, isOpen, onClose, onSave }) =>
         editReason: ''
       });
 
+      // Properly parse purchase date
+      if (transaction.purchaseDate) {
+        try {
+          const purchaseDate = typeof transaction.purchaseDate === 'string' ? parseISO(transaction.purchaseDate) : new Date(transaction.purchaseDate);
+          if (isValid(purchaseDate)) {
+            setFormData(prev => ({
+              ...prev,
+              purchaseDate: purchaseDate
+            }));
+          } else {
+            console.warn('Invalid purchase date:', transaction.purchaseDate);
+          }
+        } catch (error) {
+          console.error('Error parsing purchase date:', transaction.purchaseDate, error);
+        }
+      }
+
       // Parse description to extract categoryA, categoryK, or footMeasurement
       if (transaction.description) {
         if (transaction.description.includes('{')) {
