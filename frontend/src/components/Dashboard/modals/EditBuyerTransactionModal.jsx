@@ -28,6 +28,11 @@ const EditBuyerTransactionModal = ({ transaction, isOpen, onClose, onSave }) => 
 
   React.useEffect(() => {
     if (transaction) {
+      console.log('EditBuyerTransactionModal: Transaction prop received:', transaction);
+      
+      // Clear any previous errors when new transaction is loaded
+      setError('');
+      
       // Set all form data when transaction changes
       setFormData({
         buyerName: transaction.buyerName || '',
