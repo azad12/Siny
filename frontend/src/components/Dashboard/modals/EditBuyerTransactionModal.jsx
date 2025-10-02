@@ -114,8 +114,15 @@ const EditBuyerTransactionModal = ({ transaction, isOpen, onClose, onSave }) => 
       updatedOn: new Date().toISOString()
     };
 
-    onSave(updatedTransaction);
-    onClose();
+      await onSave(updatedTransaction);
+      onClose();
+      
+    } catch (error) {
+      console.error('Error updating transaction:', error);
+      setError('Failed to update transaction. Please try again.');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   if (!transaction) return null;
