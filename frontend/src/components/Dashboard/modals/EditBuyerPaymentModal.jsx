@@ -73,7 +73,7 @@ const EditBuyerPaymentModal = ({ payment, isOpen, onClose, onSave }) => {
       
     } catch (error) {
       console.error('Error updating payment:', error);
-      alert('Failed to update payment. Please try again.');
+      setError('Failed to update payment. Please try again.');
     } finally {
       setIsLoading(false);
     }
