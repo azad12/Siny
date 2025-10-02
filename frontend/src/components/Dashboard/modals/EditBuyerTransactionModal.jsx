@@ -78,15 +78,21 @@ const EditBuyerTransactionModal = ({ transaction, isOpen, onClose, onSave }) => 
   };
 
   const handleSave = () => {
+    if (!formData.editReason.trim()) {
+      alert('Please provide a reason for editing this transaction.');
+      return;
+    }
+
     if (!validateCategories()) {
       alert('❌ For Raw leather type, total categories must equal quantity');
       return;
     }
 
     const updatedTransaction = {
-      ...transaction,
-      firstName: formData.buyerName.split(' ')[0] || '',
-      lastName: formData.buyerName.split(' ')[1] || '',
+      logId: transaction.logId,
+      buyerId: transaction.buyerId,
+      buyerName: formData.buyerName,
+      buyerPhone: transaction.buyerPhone,
       type: formData.leatherType,
       quantity: parseFloat(formData.quantity) || 0,
       description: formData.leatherType === 'Raw' 
@@ -95,6 +101,8 @@ const EditBuyerTransactionModal = ({ transaction, isOpen, onClose, onSave }) => 
       price: parseFloat(formData.totalPrice) || 0,
       saleDate: formData.saleDate ? format(formData.saleDate, 'yyyy-MM-dd') : transaction.saleDate,
       paymentDueDate: formData.paymentDueDate ? format(formData.paymentDueDate, 'yyyy-MM-dd') : transaction.paymentDueDate,
+      loggedBy: transaction.loggedBy || 'Current User',
+      editReason: formData.editReason,
       updatedOn: new Date().toISOString()
     };
 
