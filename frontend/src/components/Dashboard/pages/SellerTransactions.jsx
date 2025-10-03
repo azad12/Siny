@@ -191,11 +191,20 @@ const SellerTransactions = () => {
       console.log('SellerTransactions: handleSaveEdit called', { transactionId, updatedTransaction, editingTransaction });
       
       const updated = await sellerAPI.updateTransaction(transactionId, updatedTransaction);
+      console.log('SellerTransactions: API response received:', updated);
       
       // Update local state using logId for matching
-      setTransactions(prev => prev.map(t => 
-        t.logId === updated.logId ? updated : t
-      ));
+      setTransactions(prev => {
+        const newTransactions = prev.map(t => {
+          if (t.logId === updated.logId) {
+            console.log('SellerTransactions: Updating transaction in state:', t.logId, 'OLD:', t, 'NEW:', updated);
+            return updated;
+          }
+          return t;
+        });
+        console.log('SellerTransactions: Updated transactions array:', newTransactions);
+        return newTransactions;
+      });
       
       setStatus('✅ Transaction updated successfully and saved to database');
       setEditingTransaction(null);
