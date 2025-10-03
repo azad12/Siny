@@ -38,6 +38,27 @@ const EditSellerTransactionModal = ({ transaction, isOpen, onClose, onSave }) =>
   // Initialize form data when transaction changes
   useEffect(() => {
     if (transaction) {
+      // Parse purchase date first
+      let parsedPurchaseDate = null;
+      if (transaction.purchaseDate) {
+        try {
+          parsedPurchaseDate = typeof transaction.purchaseDate === 'string' ? parseISO(transaction.purchaseDate) : new Date(transaction.purchaseDate);
+          if (!isValid(parsedPurchaseDate)) {
+            console.warn('Invalid purchase date:', transaction.purchaseDate);
+            parsedPurchaseDate = null;
+          }
+        } catch (error) {
+          console.error('Error parsing purchase date:', transaction.purchaseDate, error);
+          parsedPurchaseDate = null;
+        }
+      }
+
+      console.log('EditSellerTransactionModal: Date parsing result:', {
+        originalDate: transaction.purchaseDate,
+        parsedDate: parsedPurchaseDate,
+        isValidDate: parsedPurchaseDate && isValid(parsedPurchaseDate)
+      });
+
       setFormData({
         sellerName: transaction.sellerName || `${transaction.firstName} ${transaction.lastName}`,
         sellerPhone: transaction.sellerPhone || '',
@@ -49,26 +70,9 @@ const EditSellerTransactionModal = ({ transaction, isOpen, onClose, onSave }) =>
         description: transaction.description || '',
         price: transaction.price || 0,
         leatherSource: transaction.leatherSource || '',
-        purchaseDate: null, // Will be set after validation below
+        purchaseDate: parsedPurchaseDate,
         editReason: ''
       });
-
-      // Properly parse purchase date
-      if (transaction.purchaseDate) {
-        try {
-          const purchaseDate = typeof transaction.purchaseDate === 'string' ? parseISO(transaction.purchaseDate) : new Date(transaction.purchaseDate);
-          if (isValid(purchaseDate)) {
-            setFormData(prev => ({
-              ...prev,
-              purchaseDate: purchaseDate
-            }));
-          } else {
-            console.warn('Invalid purchase date:', transaction.purchaseDate);
-          }
-        } catch (error) {
-          console.error('Error parsing purchase date:', transaction.purchaseDate, error);
-        }
-      }
 
       // Parse description to extract categoryA, categoryK, or footMeasurement
       if (transaction.description) {
