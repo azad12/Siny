@@ -267,14 +267,12 @@
 
 ## test_plan:
   current_focus:
-    - "SellerTransactions Date Editing Complete Workflow Fix"
-    - "Payment Date Editing & Persistence System-Wide Fix"
-    - "Buyer Purchase Data Persistence & Error Messaging Fixes"
+    - "SellerPayment Data Persistence Fix"
+    - "BuyerPayment Date Editing Implementation"
+    - "Date Timezone Issue Investigation"
   stuck_tasks:
     - "SellerPayment Data Persistence Fix"
-    - "Buyer Purchase Data Persistence & Error Messaging Fixes"
     - "Payment Date Editing & Persistence System-Wide Fix"
-    - "SellerTransactions Date Editing Complete Workflow Fix"
   test_all: false
   test_priority: "high_first"
 
